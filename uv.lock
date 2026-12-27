@@ -33,18 +33,6 @@ wheels = [
 ]
 
 [[package]]
-name = "beautifulsoup4"
-version = "4.12.3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "soupsieve" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b3/ca/824b1195773ce6166d388573fc106ce56d4a805bd7427b624e063596ec58/beautifulsoup4-4.12.3.tar.gz", hash = "sha256:74e3d1928edc070d21748185c46e3fb33490f22f52a3addee9aee0f4f7781051", size = 581181, upload-time = "2024-01-17T16:53:17.902Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b1/fe/e8c672695b37eecc5cbf43e1d0638d88d66ba3a44c4d321c796f4e59167f/beautifulsoup4-4.12.3-py3-none-any.whl", hash = "sha256:b80878c9f40111313e55da8ba20bdba06d8fa3969fc68304167741bbf9e082ed", size = 147925, upload-time = "2024-01-17T16:53:12.779Z" },
-]
-
-[[package]]
 name = "blinker"
 version = "1.9.0"
 source = { registry = "https://pypi.org/simple" }
@@ -341,27 +329,11 @@ name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/79/66800aadf48771f6b62f7eb014e352e5d06856655206165d775e675a02c9/exceptiongroup-1.3.1.tar.gz", hash = "sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219", size = 30371, upload-time = "2025-11-21T23:01:54.787Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8a/0e/97c33bf5009bdbac74fd2beace167cab3f978feb69cc36f1ef79360d6c4e/exceptiongroup-1.3.1-py3-none-any.whl", hash = "sha256:a7a39a3bd276781e98394987d3a5701d0c4edffb633bb7a5144577f82c773598", size = 16740, upload-time = "2025-11-21T23:01:53.443Z" },
-]
-
-[[package]]
-name = "flask"
-version = "3.0.3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "blinker" },
-    { name = "click" },
-    { name = "itsdangerous" },
-    { name = "jinja2" },
-    { name = "werkzeug" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/41/e1/d104c83026f8d35dfd2c261df7d64738341067526406b40190bc063e829a/flask-3.0.3.tar.gz", hash = "sha256:ceb27b0af3823ea2737928a4d99d125a06175b8512c445cbd9a9ce200ef76842", size = 676315, upload-time = "2024-04-07T19:26:11.035Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/61/80/ffe1da13ad9300f87c93af113edd0638c75138c42a0994becfacac078c06/flask-3.0.3-py3-none-any.whl", hash = "sha256:34e815dfaa43340d1d15a5c3a02b8476004037eb4840b34910c6e21679d288f3", size = 101735, upload-time = "2024-04-07T19:26:08.569Z" },
 ]
 
 [[package]]
@@ -443,15 +415,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/72/34/14ca021ce8e5dfedc35312d08ba8bf51fdd999c576889fc2c24cb97f4f10/iniconfig-2.3.0.tar.gz", hash = "sha256:c76315c77db068650d49c5b56314774a7804df16fee4402c1f19d6d15d8c4730", size = 20503, upload-time = "2025-10-18T21:55:43.219Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/cb/b1/3846dd7f199d53cb17f49cba7e651e9ce294d8497c8c150530ed11865bb8/iniconfig-2.3.0-py3-none-any.whl", hash = "sha256:f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12", size = 7484, upload-time = "2025-10-18T21:55:41.639Z" },
-]
-
-[[package]]
-name = "itsdangerous"
-version = "2.2.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/9c/cb/8ac0172223afbccb63986cc25049b154ecfb5e85932587206f42317be31d/itsdangerous-2.2.0.tar.gz", hash = "sha256:e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173", size = 54410, upload-time = "2024-04-16T21:28:15.614Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/04/96/92447566d16df59b2a776c0fb82dbc4d9e07cd95062562af01e408583fc4/itsdangerous-2.2.0-py3-none-any.whl", hash = "sha256:c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef", size = 16234, upload-time = "2024-04-16T21:28:14.499Z" },
 ]
 
 [[package]]
@@ -755,7 +718,6 @@ source = { editable = "." }
 dependencies = [
     { name = "altair" },
     { name = "attrs" },
-    { name = "beautifulsoup4" },
     { name = "blinker" },
     { name = "cachetools" },
     { name = "certifi" },
@@ -763,12 +725,10 @@ dependencies = [
     { name = "click" },
     { name = "contourpy" },
     { name = "cycler" },
-    { name = "flask" },
     { name = "fonttools" },
     { name = "gitdb" },
     { name = "gitpython" },
     { name = "idna" },
-    { name = "itsdangerous" },
     { name = "jinja2" },
     { name = "joblib" },
     { name = "jsonschema" },
@@ -799,8 +759,6 @@ dependencies = [
     { name = "six" },
     { name = "sklearn-pandas" },
     { name = "smmap" },
-    { name = "soupsieve" },
-    { name = "srcomapi" },
     { name = "streamlit" },
     { name = "tenacity" },
     { name = "threadpoolctl" },
@@ -810,7 +768,6 @@ dependencies = [
     { name = "tzdata" },
     { name = "urllib3" },
     { name = "watchdog" },
-    { name = "werkzeug" },
 ]
 
 [package.dev-dependencies]
@@ -829,7 +786,6 @@ test = [
 requires-dist = [
     { name = "altair", specifier = "==5.4.1" },
     { name = "attrs", specifier = "==24.2.0" },
-    { name = "beautifulsoup4", specifier = "==4.12.3" },
     { name = "blinker", specifier = "==1.9.0" },
     { name = "cachetools", specifier = "==5.5.0" },
     { name = "certifi", specifier = "==2024.8.30" },
@@ -837,12 +793,10 @@ requires-dist = [
     { name = "click", specifier = "==8.1.7" },
     { name = "contourpy", specifier = "==1.3.0" },
     { name = "cycler", specifier = "==0.12.1" },
-    { name = "flask", specifier = "==3.0.3" },
     { name = "fonttools", specifier = "==4.54.1" },
     { name = "gitdb", specifier = "==4.0.11" },
     { name = "gitpython", specifier = "==3.1.43" },
     { name = "idna", specifier = "==3.10" },
-    { name = "itsdangerous", specifier = "==2.2.0" },
     { name = "jinja2", specifier = "==3.1.4" },
     { name = "joblib", specifier = "==1.1.0" },
     { name = "jsonschema", specifier = "==4.23.0" },
@@ -873,8 +827,6 @@ requires-dist = [
     { name = "six", specifier = "==1.16.0" },
     { name = "sklearn-pandas", specifier = "==2.2.0" },
     { name = "smmap", specifier = "==5.0.1" },
-    { name = "soupsieve", specifier = "==2.6" },
-    { name = "srcomapi", specifier = "==0.3.3" },
     { name = "streamlit", specifier = "==1.40.0" },
     { name = "tenacity", specifier = "==9.0.0" },
     { name = "threadpoolctl", specifier = "==3.5.0" },
@@ -884,7 +836,6 @@ requires-dist = [
     { name = "tzdata", specifier = "==2024.2" },
     { name = "urllib3", specifier = "==2.2.3" },
     { name = "watchdog", specifier = "==5.0.3" },
-    { name = "werkzeug", specifier = "==3.1.3" },
 ]
 
 [package.metadata.requires-dev]
@@ -1417,27 +1368,6 @@ wheels = [
 ]
 
 [[package]]
-name = "soupsieve"
-version = "2.6"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d7/ce/fbaeed4f9fb8b2daa961f90591662df6a86c1abf25c548329a86920aedfb/soupsieve-2.6.tar.gz", hash = "sha256:e2e68417777af359ec65daac1057404a3c8a5455bb8abc36f1a9866ab1a51abb", size = 101569, upload-time = "2024-08-13T13:39:12.166Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/d1/c2/fe97d779f3ef3b15f05c94a2f1e3d21732574ed441687474db9d342a7315/soupsieve-2.6-py3-none-any.whl", hash = "sha256:e72c4ff06e4fb6e4b5a9f0f55fe6e81514581fca1515028625d0f299c602ccc9", size = 36186, upload-time = "2024-08-13T13:39:10.986Z" },
-]
-
-[[package]]
-name = "srcomapi"
-version = "0.3.3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "requests" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/27/40/987514cfcc1d91ef673c8715f5c2c6f38307501f4284692d636956b75dc1/srcomapi-0.3.3.tar.gz", hash = "sha256:d5abb9c87bc16a931078f4531e59e5b9831f1a1174dcac5e2f0340d7e46e4c39", size = 6169, upload-time = "2021-04-21T03:37:02.946Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/34/bc/0a4fc1c9ba9d0a63283aa2a599b6fd1bf3c85004bc059451239c35c6b67d/srcomapi-0.3.3-py3-none-any.whl", hash = "sha256:2024f1337b8aebcd60e23b722ecfc35041572ea50bae7272d9d4b891d6cee9d9", size = 6717, upload-time = "2021-04-21T03:37:01.57Z" },
-]
-
-[[package]]
 name = "streamlit"
 version = "1.40.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1618,16 +1548,4 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/97/69/cfb2d17ba8aabc73be2e2d03c8c319b1f32053a02c4b571852983aa24ff2/watchdog-5.0.3-py3-none-win32.whl", hash = "sha256:c66f80ee5b602a9c7ab66e3c9f36026590a0902db3aea414d59a2f55188c1f49", size = 79320, upload-time = "2024-09-27T16:10:51.009Z" },
     { url = "https://files.pythonhosted.org/packages/91/b4/2b5b59358dadfa2c8676322f955b6c22cde4937602f40490e2f7403e548e/watchdog-5.0.3-py3-none-win_amd64.whl", hash = "sha256:f00b4cf737f568be9665563347a910f8bdc76f88c2970121c86243c8cfdf90e9", size = 79325, upload-time = "2024-09-27T16:10:52.249Z" },
     { url = "https://files.pythonhosted.org/packages/38/b8/0aa69337651b3005f161f7f494e59188a1d8d94171666900d26d29d10f69/watchdog-5.0.3-py3-none-win_ia64.whl", hash = "sha256:49f4d36cb315c25ea0d946e018c01bb028048023b9e103d3d3943f58e109dd45", size = 79324, upload-time = "2024-09-27T16:10:53.482Z" },
-]
-
-[[package]]
-name = "werkzeug"
-version = "3.1.3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "markupsafe" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/9f/69/83029f1f6300c5fb2471d621ab06f6ec6b3324685a2ce0f9777fd4a8b71e/werkzeug-3.1.3.tar.gz", hash = "sha256:60723ce945c19328679790e3282cc758aa4a6040e4bb330f53d30fa546d44746", size = 806925, upload-time = "2024-11-08T15:52:18.093Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/52/24/ab44c871b0f07f491e5d2ad12c9bd7358e527510618cb1b803a88e986db1/werkzeug-3.1.3-py3-none-any.whl", hash = "sha256:54b78bf3716d19a65be4fceccc0d1d7b89e608834989dfae50ea87564639213e", size = 224498, upload-time = "2024-11-08T15:52:16.132Z" },
 ]
