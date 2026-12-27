@@ -1,0 +1,19 @@
+mise.toml
+  s_2314a50252a47d::t_9526031450a261 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cfc383d758253192c8bc5a0f60ebc323002905cb",
+  "prompts": {},
+  "sessions": {
+    "s_2314a50252a47d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "608e9585-13b3-42d7-893e-e54f899fd81a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Charles-Meldhine Madi Mnemoi <icdk5b4zf@relay.firefox.com>"
+    }
+  }
+}
