@@ -24,6 +24,10 @@ class Leaderboard:
     subcategory: str
     variables: dict[str, str]
 
+    @property
+    def name(self) -> str:
+        return " - ".join(filter(None, [self.category, self.subcategory]))
+
 
 def find_leaderboard(
     goal: str, system: str, leaderboards: list[Leaderboard]

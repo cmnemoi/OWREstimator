@@ -1,19 +1,33 @@
-import datetime
+from typing import Optional
 
 from owrestimator.app.back import TASPrediction, predict_tas_time
-from owrestimator.app.speedrun_com_gateway import GameCategoryWorldRecord
+from owrestimator.collection.collect import Game, WorldRecord
+from owrestimator.collection.leaderboard_matching import Leaderboard
+
+SEEDED = Leaderboard("warpless", "Any% Warpless", "Seeded", {"seed": "yes"})
+UNSEEDED = Leaderboard("warpless", "Any% Warpless", "Unseeded", {"seed": "no"})
+DEAD_CELLS = Game("dc", "Dead Cells", 2017, [SEEDED, UNSEEDED])
+RECORDS = {
+    "Seeded": WorldRecord(97.303, 1, [97.303], [None], "https://seeded"),
+}
 
 
-def test_predict_tas_time() -> None:
-    assert predict_tas_time(
-        "Dead Cells",
-        "Any% Warpless",
-        lambda game, category: GameCategoryWorldRecord(
-            105.967, 8, 101, "http://www.speedrun.com/deadcells/run/mrd451dz"
-        ),
-        lambda _: 100,
-    ) == TASPrediction(
-        str(datetime.timedelta(seconds=100)),
-        "http://www.speedrun.com/deadcells/run/mrd451dz",
-        str(datetime.timedelta(seconds=105.967)),
+def predict(leaderboard: Leaderboard) -> Optional[TASPrediction]:
+    return predict_tas_time(
+        DEAD_CELLS,
+        leaderboard,
+        get_world_record=lambda game, leaderboard: RECORDS.get(leaderboard.subcategory),
+        predict_tas_time_from_wr=lambda game, world_record: world_record.time - 7.303,
     )
+
+
+def test_prediction_is_based_on_the_record_of_the_chosen_subcategory() -> None:
+    assert predict(SEEDED) == TASPrediction(
+        predicted_time="0:01:30",
+        WR_link="https://seeded",
+        WR_time="0:01:37.303000",
+    )
+
+
+def test_leaderboard_without_run_has_no_prediction() -> None:
+    assert predict(UNSEEDED) is None

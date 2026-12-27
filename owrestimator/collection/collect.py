@@ -24,6 +24,7 @@ class WorldRecord:
     nb_of_runs: int
     run_times: list[float]
     run_dates: list[Optional[str]]
+    weblink: str
 
 
 @dataclass(frozen=True)

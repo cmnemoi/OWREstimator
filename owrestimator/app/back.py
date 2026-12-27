@@ -1,11 +1,10 @@
 import datetime
 from dataclasses import dataclass
+from typing import Optional
 
 from owrestimator.app.ml import PredictFunction, predict_tas_time_from_wr
-from owrestimator.app.speedrun_com_gateway import (
-    GetGameCategoryWorldRecord,
-    get_game_category_world_record,
-)
+from owrestimator.collection.collect import Game, GetWorldRecord
+from owrestimator.collection.leaderboard_matching import Leaderboard
 
 
 @dataclass(frozen=True)
@@ -16,17 +15,18 @@ class TASPrediction:
 
 
 def predict_tas_time(
-    game: str,
-    user_category: str,
-    get_game_category_world_record: GetGameCategoryWorldRecord = get_game_category_world_record,
+    game: Game,
+    leaderboard: Leaderboard,
+    get_world_record: GetWorldRecord,
     predict_tas_time_from_wr: PredictFunction = predict_tas_time_from_wr,
-) -> TASPrediction:
-    category_world_record = get_game_category_world_record(game, user_category)
+) -> Optional[TASPrediction]:
+    world_record = get_world_record(game, leaderboard)
+    if world_record is None:
+        return None
 
+    predicted_time = predict_tas_time_from_wr(game, world_record)
     return TASPrediction(
-        str(
-            datetime.timedelta(seconds=predict_tas_time_from_wr(category_world_record))
-        ),
-        category_world_record.weblink,
-        str(datetime.timedelta(seconds=category_world_record.time)),
+        predicted_time=str(datetime.timedelta(seconds=predicted_time)),
+        WR_link=world_record.weblink,
+        WR_time=str(datetime.timedelta(seconds=world_record.time)),
     )

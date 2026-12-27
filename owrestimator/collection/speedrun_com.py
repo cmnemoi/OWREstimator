@@ -19,21 +19,24 @@ class SpeedrunCom:
     def __init__(self, client: PoliteClient) -> None:
         self._client = client
 
-    def find_game(self, name: str, system: str) -> Optional[Game]:
+    def search_games(self, name: str) -> list[Game]:
         payload = self._client.get(
             "games", name=_without_article(name), embed="categories.variables"
         )
-        games = {game["names"]["international"]: game for game in payload["data"]}
+        return [
+            Game(
+                id=game["id"],
+                name=game["names"]["international"],
+                released_year=game["released"],
+                leaderboards=leaderboards_from_payload(game["categories"]["data"]),
+            )
+            for game in payload["data"]
+        ]
+
+    def find_game(self, name: str, system: str) -> Optional[Game]:
+        games = {game.name: game for game in self.search_games(name)}
         chosen_name = choose_game_name(name, system, list(games))
-        if chosen_name is None:
-            return None
-        game = games[chosen_name]
-        return Game(
-            id=game["id"],
-            name=chosen_name,
-            released_year=game["released"],
-            leaderboards=leaderboards_from_payload(game["categories"]["data"]),
-        )
+        return None if chosen_name is None else games[chosen_name]
 
     def get_world_record(
         self, game: Game, leaderboard: Leaderboard
@@ -88,6 +91,7 @@ def world_record_from_payload(leaderboard: dict[str, Any]) -> Optional[WorldReco
         nb_of_runs=len(run_times),
         run_times=run_times,
         run_dates=[run["date"] for run in real_time_runs],
+        weblink=real_time_runs[0]["weblink"],
     )
 
 

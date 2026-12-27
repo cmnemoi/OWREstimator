@@ -23,6 +23,7 @@ WARPLESS_RECORD = WorldRecord(
     nb_of_runs=2,
     run_times=[1800.0, 1850.0],
     run_dates=["2020-01-01", None],
+    weblink="https://run",
 )
 
 

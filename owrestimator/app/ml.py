@@ -1,13 +1,22 @@
+import datetime
 from pathlib import Path
 from typing import Callable
 
+import pandas as pd
 from joblib import load
 
-from owrestimator.app.speedrun_com_gateway import GameCategoryWorldRecord
+from owrestimator.collection.collect import Game, WorldRecord
 
-PredictFunction = Callable[[GameCategoryWorldRecord], float]
+PredictFunction = Callable[[Game, WorldRecord], float]
 
 
-def predict_tas_time_from_wr(category_world_record: GameCategoryWorldRecord) -> float:
+def predict_tas_time_from_wr(game: Game, world_record: WorldRecord) -> float:
     model = load(Path("bin/time_prediction.joblib"))
-    return model.predict(category_world_record.to_dataframe())[0]
+    leaderboard = pd.DataFrame(
+        {
+            "time": [world_record.time],
+            "age": [datetime.date.today().year - game.released_year],
+            "nb_of_runs": [world_record.nb_of_runs],
+        }
+    )
+    return model.predict(leaderboard)[0]

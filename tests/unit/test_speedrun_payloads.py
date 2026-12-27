@@ -58,7 +58,13 @@ def test_world_record_comes_with_every_real_time_run() -> None:
     runs = [
         {"run": {"times": {"realtime_t": 0}, "date": "2020-01-01"}},
         {"run": {"times": {"realtime_t": 105.6}, "date": None}},
-        {"run": {"times": {"realtime_t": 97.3}, "date": "2026-05-01"}},
+        {
+            "run": {
+                "times": {"realtime_t": 97.3},
+                "date": "2026-05-01",
+                "weblink": "https://run",
+            }
+        },
     ]
 
     assert world_record_from_payload({"runs": runs}) == WorldRecord(
@@ -66,6 +72,7 @@ def test_world_record_comes_with_every_real_time_run() -> None:
         nb_of_runs=2,
         run_times=[97.3, 105.6],
         run_dates=["2026-05-01", None],
+        weblink="https://run",
     )
 
 
