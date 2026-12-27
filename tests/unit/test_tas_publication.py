@@ -1,0 +1,33 @@
+import pytest
+
+from owrestimator.collection.tas_publication import TasPublication
+
+BUBBLE_BOBBLE = {
+    "id": 64,
+    "title": 'NES Bubble Bobble "warpless, 2 players" by Tarzan in 27:18.383',
+    "goal": "warpless, 2 players",
+    "systemCode": "NES",
+    "obsoletedById": None,
+    "frames": 98303,
+    "systemFrameRate": 60,
+    "authors": ["Tarzan"],
+}
+
+
+def test_publication_is_read_from_tasvideos_payload() -> None:
+    assert TasPublication.from_payload(BUBBLE_BOBBLE) == TasPublication(
+        id=64,
+        game="Bubble Bobble",
+        goal="warpless, 2 players",
+        time=pytest.approx(1638.383, abs=0.001),
+    )
+
+
+def test_game_name_is_read_when_the_title_has_no_goal() -> None:
+    payload = BUBBLE_BOBBLE | {
+        "title": "NES Stand by Me by Tarzan & Morimoto in 27:18.383",
+        "goal": "baseline",
+        "authors": ["Tarzan", "Morimoto"],
+    }
+
+    assert TasPublication.from_payload(payload).game == "Stand by Me"
