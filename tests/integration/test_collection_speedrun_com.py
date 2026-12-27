@@ -22,7 +22,7 @@ def speedrun_com(tmp_path: Path) -> SpeedrunCom:
 def test_dead_cells_records_differ_between_subcategories(
     speedrun_com: SpeedrunCom,
 ) -> None:
-    game = speedrun_com.find_game("Dead Cells")
+    game = speedrun_com.find_game("Dead Cells", "PC")
     assert game is not None
     seeded, unseeded = [
         leaderboard
@@ -38,4 +38,4 @@ def test_dead_cells_records_differ_between_subcategories(
 
 
 def test_game_with_only_a_similar_name_is_unknown(speedrun_com: SpeedrunCom) -> None:
-    assert speedrun_com.find_game("Dead Cell") is None
+    assert speedrun_com.find_game("Dead Cell", "PC") is None

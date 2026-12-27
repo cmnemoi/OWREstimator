@@ -1,6 +1,7 @@
 from owrestimator.collection.collect import WorldRecord
 from owrestimator.collection.leaderboard_matching import Leaderboard
 from owrestimator.collection.speedrun_com import (
+    choose_game_name,
     leaderboards_from_payload,
     world_record_from_payload,
 )
@@ -67,3 +68,28 @@ def test_leaderboard_without_real_time_has_no_world_record() -> None:
     runs = [{"run": {"times": {"realtime_t": 0}}}]
 
     assert world_record_from_payload({"runs": runs}) is None
+
+
+BUBBLE_BOBBLES = ["Bubble Bobble (GB)", "Bubble Bobble (NES)", "Final Bubble Bobble"]
+
+
+def test_game_is_chosen_on_the_platform_of_the_tas() -> None:
+    assert choose_game_name("Bubble Bobble", "NES", BUBBLE_BOBBLES) == (
+        "Bubble Bobble (NES)"
+    )
+    assert choose_game_name("Bubble Bobble", "SMS", BUBBLE_BOBBLES) is None
+
+
+def test_name_without_platform_is_the_fallback() -> None:
+    names = ["Altered Beast", "Altered Beast (SMS)"]
+
+    assert choose_game_name("Altered Beast", "Genesis", names) == "Altered Beast"
+    assert choose_game_name("Altered Beast", "SMS", names) == "Altered Beast (SMS)"
+
+
+def test_leading_article_is_ignored() -> None:
+    names = ["Legend of the Mystical Ninja"]
+
+    assert (
+        choose_game_name("The Legend of the Mystical Ninja", "SNES", names) == names[0]
+    )

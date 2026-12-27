@@ -19,6 +19,7 @@ def test_publication_is_read_from_tasvideos_payload() -> None:
         id=64,
         game="Bubble Bobble",
         goal="warpless, 2 players",
+        system="NES",
         time=pytest.approx(1638.383, abs=0.001),
     )
 

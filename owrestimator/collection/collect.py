@@ -38,7 +38,7 @@ class TrainingExample:
     rejection: Optional[str] = None
 
 
-FindGame = Callable[[str], Optional[Game]]
+FindGame = Callable[[str, str], Optional[Game]]
 GetWorldRecord = Callable[[Game, Leaderboard], Optional[WorldRecord]]
 
 
@@ -51,12 +51,14 @@ def collect_training_example(
         publication.id, publication.game, publication.goal, publication.time
     )
 
-    game = find_game(publication.game)
+    game = find_game(publication.game, publication.system)
     if game is None:
         return replace(example, rejection="unknown_game")
 
     try:
-        leaderboard = find_leaderboard(publication.goal, game.leaderboards)
+        leaderboard = find_leaderboard(
+            publication.goal, publication.system, game.leaderboards
+        )
     except UnknownGoal:
         return replace(example, rejection="unknown_goal")
     except AmbiguousGoal:

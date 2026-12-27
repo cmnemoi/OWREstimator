@@ -1,9 +1,11 @@
+import re
 from itertools import product
 from typing import Any, Optional
 
 from owrestimator.collection.collect import Game, WorldRecord
 from owrestimator.collection.leaderboard_matching import Leaderboard
 from owrestimator.collection.polite_client import NotFound, PoliteClient
+from owrestimator.collection.platforms import named_platforms, without_platforms
 
 FULL_GAME_SCOPES = frozenset({"global", "full-game"})
 
@@ -16,17 +18,21 @@ class SpeedrunCom:
     def __init__(self, client: PoliteClient) -> None:
         self._client = client
 
-    def find_game(self, name: str) -> Optional[Game]:
-        payload = self._client.get("games", name=name, embed="categories.variables")
-        for game in payload["data"]:
-            if _normalized(game["names"]["international"]) == _normalized(name):
-                return Game(
-                    id=game["id"],
-                    name=game["names"]["international"],
-                    released_year=game["released"],
-                    leaderboards=leaderboards_from_payload(game["categories"]["data"]),
-                )
-        return None
+    def find_game(self, name: str, system: str) -> Optional[Game]:
+        payload = self._client.get(
+            "games", name=_without_article(name), embed="categories.variables"
+        )
+        games = {game["names"]["international"]: game for game in payload["data"]}
+        chosen_name = choose_game_name(name, system, list(games))
+        if chosen_name is None:
+            return None
+        game = games[chosen_name]
+        return Game(
+            id=game["id"],
+            name=chosen_name,
+            released_year=game["released"],
+            leaderboards=leaderboards_from_payload(game["categories"]["data"]),
+        )
 
     def get_world_record(
         self, game: Game, leaderboard: Leaderboard
@@ -41,6 +47,20 @@ class SpeedrunCom:
         except NotFound:
             return None
         return world_record_from_payload(payload["data"])
+
+
+def choose_game_name(name: str, system: str, candidates: list[str]) -> Optional[str]:
+    """Prefer the game of the TAS platform, as in `Bubble Bobble (NES)`."""
+    same_names = [
+        candidate
+        for candidate in candidates
+        if _normalized(without_platforms(candidate)) == _normalized(name)
+    ]
+    for platforms in (named_platforms(system), frozenset()):
+        for candidate in same_names:
+            if named_platforms(candidate) == platforms:
+                return candidate
+    return None
 
 
 def leaderboards_from_payload(categories: list[dict[str, Any]]) -> list[Leaderboard]:
@@ -86,4 +106,9 @@ def _category_leaderboards(category: dict[str, Any]) -> list[Leaderboard]:
 
 
 def _normalized(name: str) -> str:
-    return "".join(character for character in name.lower() if character.isalnum())
+    letters = _without_article(name).lower()
+    return "".join(character for character in letters if character.isalnum())
+
+
+def _without_article(name: str) -> str:
+    return re.sub(r"^the\s+", "", name, flags=re.IGNORECASE)

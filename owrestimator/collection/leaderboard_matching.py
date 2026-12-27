@@ -1,7 +1,12 @@
 import re
 from dataclasses import dataclass
 
-UNRESTRICTED_WORDS = frozenset({"any", "baseline"})
+from owrestimator.collection.platforms import named_platforms, without_platforms
+
+UNRESTRICTED_WORDS = frozenset({"any", "baseline", "warps"})
+BEAT_THE_GAME = re.compile(r"\bbeat the game\b")
+SOLO = re.compile(r"\b(1|one|single)[ -]?players?\b|\b1p\b|\bsolo\b")
+COOP = re.compile(r"\b(2|two)[ -]?players?\b|\b2p\b|\bco-?op\b")
 
 
 class UnknownGoal(Exception):
@@ -20,7 +25,9 @@ class Leaderboard:
     variables: dict[str, str]
 
 
-def find_leaderboard(goal: str, leaderboards: list[Leaderboard]) -> Leaderboard:
+def find_leaderboard(
+    goal: str, system: str, leaderboards: list[Leaderboard]
+) -> Leaderboard:
     """Find the only leaderboard whose rules are those of the TAS.
 
     An ambiguous goal is refused: comparing a TAS with runs of another
@@ -30,7 +37,8 @@ def find_leaderboard(goal: str, leaderboards: list[Leaderboard]) -> Leaderboard:
     candidates = [
         leaderboard
         for leaderboard in leaderboards
-        if _rules(leaderboard.category) <= goal_rules <= _all_rules(leaderboard)
+        if _accepts(leaderboard, system)
+        and _rules(leaderboard.category) <= goal_rules <= _all_rules(leaderboard)
     ]
     exact_candidates = [
         leaderboard
@@ -48,9 +56,18 @@ def _only_one(candidates: list[Leaderboard], goal: str) -> Leaderboard:
     return candidates[0]
 
 
+def _accepts(leaderboard: Leaderboard, system: str) -> bool:
+    platforms = named_platforms(f"{leaderboard.category} {leaderboard.subcategory}")
+    return not platforms or not platforms.isdisjoint(named_platforms(system))
+
+
 def _all_rules(leaderboard: Leaderboard) -> frozenset[str]:
     return _rules(f"{leaderboard.category} {leaderboard.subcategory}")
 
 
 def _rules(text: str) -> frozenset[str]:
-    return frozenset(re.findall(r"[a-z0-9]+", text.lower())) - UNRESTRICTED_WORDS
+    """Playing alone and beating the game any way are implied, thus not rules."""
+    rules = without_platforms(text.lower())
+    rules = BEAT_THE_GAME.sub("", SOLO.sub("", rules))
+    rules = COOP.sub("coop", rules)
+    return frozenset(re.findall(r"[a-z0-9]+", rules)) - UNRESTRICTED_WORDS

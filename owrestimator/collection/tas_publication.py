@@ -7,6 +7,7 @@ class TasPublication:
     id: int
     game: str
     goal: str
+    system: str
     time: float
 
     @classmethod
@@ -15,6 +16,7 @@ class TasPublication:
             id=payload["id"],
             game=_game_name(payload),
             goal=payload["goal"] or "",
+            system=payload["systemCode"],
             time=payload["frames"] / payload["systemFrameRate"],
         )
 
