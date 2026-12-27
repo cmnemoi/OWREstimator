@@ -39,12 +39,12 @@ class SpeedrunCom:
         return None if chosen_name is None else games[chosen_name]
 
     def get_world_record(
-        self, game: Game, leaderboard: Leaderboard
+        self, game_id: str, category_id: str, variables: dict[str, str]
     ) -> Optional[WorldRecord]:
-        filters = {f"var-{id}": value for id, value in leaderboard.variables.items()}
+        filters = {f"var-{id}": value for id, value in variables.items()}
         try:
             payload = self._client.get(
-                f"leaderboards/{game.id}/category/{leaderboard.category_id}",
+                f"leaderboards/{game_id}/category/{category_id}",
                 timing="realtime",
                 **filters,
             )

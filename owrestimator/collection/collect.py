@@ -43,16 +43,21 @@ class TrainingExample:
     published_on: Optional[str] = None
     run_times: Optional[list[float]] = None
     run_dates: Optional[list[Optional[str]]] = None
+    game_id: Optional[str] = None
+    category_id: Optional[str] = None
+    variables: Optional[dict[str, str]] = None
+    collected_on: Optional[str] = None
 
 
 FindGame = Callable[[str, str], Optional[Game]]
-GetWorldRecord = Callable[[Game, Leaderboard], Optional[WorldRecord]]
+GetWorldRecord = Callable[[str, str, dict[str, str]], Optional[WorldRecord]]
 
 
 def collect_training_example(
     publication: TasPublication,
     find_game: FindGame,
     get_world_record: GetWorldRecord,
+    today: str,
 ) -> TrainingExample:
     example = TrainingExample(
         publication_id=publication.id,
@@ -61,6 +66,7 @@ def collect_training_example(
         tas_time=publication.time,
         system=publication.system,
         published_on=publication.published_on,
+        collected_on=today,
     )
 
     game = find_game(publication.game, publication.system)
@@ -76,15 +82,45 @@ def collect_training_example(
     except AmbiguousGoal:
         return replace(example, rejection="ambiguous_goal")
 
-    world_record = get_world_record(game, leaderboard)
+    world_record = get_world_record(
+        game.id, leaderboard.category_id, leaderboard.variables
+    )
     if world_record is None:
         return replace(example, rejection="no_run")
 
+    return _with_world_record(
+        replace(
+            example,
+            category=leaderboard.category,
+            subcategory=leaderboard.subcategory,
+            released_year=game.released_year,
+            game_id=game.id,
+            category_id=leaderboard.category_id,
+            variables=leaderboard.variables,
+        ),
+        world_record,
+    )
+
+
+def refresh_world_record(
+    example: TrainingExample, today: str, get_world_record: GetWorldRecord
+) -> TrainingExample:
+    """Records keep falling long after a TAS has been published."""
+    assert example.game_id and example.category_id and example.variables is not None
+    world_record = get_world_record(
+        example.game_id, example.category_id, example.variables
+    )
+    refreshed = replace(example, collected_on=today)
+    if world_record is None:
+        return refreshed
+    return _with_world_record(refreshed, world_record)
+
+
+def _with_world_record(
+    example: TrainingExample, world_record: WorldRecord
+) -> TrainingExample:
     return replace(
         example,
-        category=leaderboard.category,
-        subcategory=leaderboard.subcategory,
-        released_year=game.released_year,
         wr_time=world_record.time,
         nb_of_runs=world_record.nb_of_runs,
         run_times=world_record.run_times,

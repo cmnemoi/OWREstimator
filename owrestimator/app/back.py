@@ -20,7 +20,9 @@ def predict_tas_time(
     get_world_record: GetWorldRecord,
     predict_tas_time_from_wr: PredictFunction = predict_tas_time_from_wr,
 ) -> Optional[TASPrediction]:
-    world_record = get_world_record(game, leaderboard)
+    world_record = get_world_record(
+        game.id, leaderboard.category_id, leaderboard.variables
+    )
     if world_record is None:
         return None
 

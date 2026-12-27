@@ -30,8 +30,12 @@ def test_dead_cells_records_differ_between_subcategories(
         if leaderboard.category == "Any% Warpless"
     ]
 
-    seeded_record = speedrun_com.get_world_record(game, seeded)
-    unseeded_record = speedrun_com.get_world_record(game, unseeded)
+    seeded_record = speedrun_com.get_world_record(
+        game.id, seeded.category_id, seeded.variables
+    )
+    unseeded_record = speedrun_com.get_world_record(
+        game.id, unseeded.category_id, unseeded.variables
+    )
 
     assert seeded_record is not None and unseeded_record is not None
     assert seeded_record.time != unseeded_record.time

@@ -8,7 +8,7 @@ SEEDED = Leaderboard("warpless", "Any% Warpless", "Seeded", {"seed": "yes"})
 UNSEEDED = Leaderboard("warpless", "Any% Warpless", "Unseeded", {"seed": "no"})
 DEAD_CELLS = Game("dc", "Dead Cells", 2017, [SEEDED, UNSEEDED])
 RECORDS = {
-    "Seeded": WorldRecord(97.303, 1, [97.303], [None], "https://seeded"),
+    "yes": WorldRecord(97.303, 1, [97.303], [None], "https://seeded"),
 }
 
 
@@ -16,7 +16,9 @@ def predict(leaderboard: Leaderboard) -> Optional[TASPrediction]:
     return predict_tas_time(
         DEAD_CELLS,
         leaderboard,
-        get_world_record=lambda game, leaderboard: RECORDS.get(leaderboard.subcategory),
+        get_world_record=lambda game_id, category_id, variables: (
+            RECORDS.get(variables["seed"])
+        ),
         predict_tas_time_from_wr=lambda game, world_record: world_record.time - 7.303,
     )
 

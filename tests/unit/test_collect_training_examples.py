@@ -5,6 +5,7 @@ from owrestimator.collection.collect import (
     TrainingExample,
     WorldRecord,
     collect_training_example,
+    refresh_world_record,
 )
 from owrestimator.collection.leaderboard_matching import Leaderboard
 from owrestimator.collection.tas_publication import TasPublication
@@ -34,9 +35,10 @@ def collect(
 ) -> TrainingExample:
     return collect_training_example(
         TasPublication(64, "Bubble Bobble", goal, "NES", 1638.4, "2004-04-19"),
+        today="2027-01-01",
         find_game=lambda name, system: game,
-        get_world_record=lambda game, leaderboard: (
-            world_record if leaderboard == WARPLESS else None
+        get_world_record=lambda game_id, category_id, variables: (
+            world_record if variables == WARPLESS.variables else None
         ),
     )
 
@@ -56,6 +58,10 @@ def test_tas_is_compared_with_the_record_of_its_own_subcategory() -> None:
         run_dates=["2020-01-01", None],
         system="NES",
         published_on="2004-04-19",
+        game_id="bb",
+        category_id="any",
+        variables={"warps": "no"},
+        collected_on="2027-01-01",
     )
 
 
@@ -64,3 +70,26 @@ def test_rejections_keep_their_reason() -> None:
     assert collect(goal="pacifist").rejection == "unknown_goal"
     assert collect(goal="Any%", game=TWO_DIFFICULTIES).rejection == "ambiguous_goal"
     assert collect(world_record=None).rejection == "no_run"
+
+
+def test_refresh_only_updates_the_record_of_the_same_leaderboard() -> None:
+    asked = []
+    faster_record = WorldRecord(1700.0, 1, [1700.0], ["2027-01-20"], "https://run")
+
+    def get_world_record(game_id: str, category_id: str, variables: dict[str, str]):
+        asked.append((game_id, category_id, variables))
+        return faster_record
+
+    refreshed = refresh_world_record(collect(), "2027-02-01", get_world_record)
+
+    assert asked == [("bb", "any", {"warps": "no"})]
+    assert (refreshed.wr_time, refreshed.nb_of_runs) == (1700.0, 1)
+    assert refreshed.run_dates == ["2027-01-20"]
+    assert refreshed.tas_time == 1638.4
+    assert refreshed.collected_on == "2027-02-01"
+
+
+def test_refresh_keeps_the_known_record_of_a_leaderboard_that_disappeared() -> None:
+    refreshed = refresh_world_record(collect(), "2027-02-01", lambda *_: None)
+
+    assert refreshed.wr_time == 1800.0
