@@ -1,8 +1,28 @@
-from owrestimator.collection.speedrun_com import find_game, get_world_record
+from pathlib import Path
+
+import pytest
+
+from owrestimator.collection.polite_client import PoliteClient
+from owrestimator.collection.speedrun_com import (
+    BASE_URL,
+    SECONDS_BETWEEN_REQUESTS,
+    SpeedrunCom,
+)
 
 
-def test_dead_cells_records_differ_between_subcategories() -> None:
-    game = find_game("Dead Cells")
+@pytest.fixture
+def speedrun_com(tmp_path: Path) -> SpeedrunCom:
+    return SpeedrunCom(
+        PoliteClient(
+            BASE_URL, SECONDS_BETWEEN_REQUESTS, "OWREstimator-scraper", tmp_path
+        )
+    )
+
+
+def test_dead_cells_records_differ_between_subcategories(
+    speedrun_com: SpeedrunCom,
+) -> None:
+    game = speedrun_com.find_game("Dead Cells")
     assert game is not None
     seeded, unseeded = [
         leaderboard
@@ -10,12 +30,12 @@ def test_dead_cells_records_differ_between_subcategories() -> None:
         if leaderboard.category == "Any% Warpless"
     ]
 
-    seeded_record = get_world_record(game, seeded)
-    unseeded_record = get_world_record(game, unseeded)
+    seeded_record = speedrun_com.get_world_record(game, seeded)
+    unseeded_record = speedrun_com.get_world_record(game, unseeded)
 
     assert seeded_record is not None and unseeded_record is not None
     assert seeded_record.time != unseeded_record.time
 
 
-def test_game_with_only_a_similar_name_is_unknown() -> None:
-    assert find_game("Dead Cell") is None
+def test_game_with_only_a_similar_name_is_unknown(speedrun_com: SpeedrunCom) -> None:
+    assert speedrun_com.find_game("Dead Cell") is None

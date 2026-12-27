@@ -2,38 +2,45 @@ from itertools import product
 from typing import Any, Optional
 
 from owrestimator.collection.collect import Game, WorldRecord
-from owrestimator.collection.http import ThrottledJsonClient
 from owrestimator.collection.leaderboard_matching import Leaderboard
+from owrestimator.collection.polite_client import NotFound, PoliteClient
 
 FULL_GAME_SCOPES = frozenset({"global", "full-game"})
 
-# The API allows 100 requests per minute.
-_client = ThrottledJsonClient(
-    "https://www.speedrun.com/api/v1", seconds_between_requests=0.7
-)
+BASE_URL = "https://www.speedrun.com/api/v1"
+# The API allows 100 requests per minute: use half of it.
+SECONDS_BETWEEN_REQUESTS = 1.2
 
 
-def find_game(name: str) -> Optional[Game]:
-    payload = _client.get("games", name=name, embed="categories.variables")
-    for game in payload["data"]:
-        if _normalized(game["names"]["international"]) == _normalized(name):
-            return Game(
-                id=game["id"],
-                name=game["names"]["international"],
-                released_year=game["released"],
-                leaderboards=leaderboards_from_payload(game["categories"]["data"]),
+class SpeedrunCom:
+    def __init__(self, client: PoliteClient) -> None:
+        self._client = client
+
+    def find_game(self, name: str) -> Optional[Game]:
+        payload = self._client.get("games", name=name, embed="categories.variables")
+        for game in payload["data"]:
+            if _normalized(game["names"]["international"]) == _normalized(name):
+                return Game(
+                    id=game["id"],
+                    name=game["names"]["international"],
+                    released_year=game["released"],
+                    leaderboards=leaderboards_from_payload(game["categories"]["data"]),
+                )
+        return None
+
+    def get_world_record(
+        self, game: Game, leaderboard: Leaderboard
+    ) -> Optional[WorldRecord]:
+        filters = {f"var-{id}": value for id, value in leaderboard.variables.items()}
+        try:
+            payload = self._client.get(
+                f"leaderboards/{game.id}/category/{leaderboard.category_id}",
+                timing="realtime",
+                **filters,
             )
-    return None
-
-
-def get_world_record(game: Game, leaderboard: Leaderboard) -> Optional[WorldRecord]:
-    filters = {f"var-{id}": value for id, value in leaderboard.variables.items()}
-    payload = _client.get(
-        f"leaderboards/{game.id}/category/{leaderboard.category_id}",
-        timing="realtime",
-        **filters,
-    )
-    return world_record_from_payload(payload["data"])
+        except NotFound:
+            return None
+        return world_record_from_payload(payload["data"])
 
 
 def leaderboards_from_payload(categories: list[dict[str, Any]]) -> list[Leaderboard]:
