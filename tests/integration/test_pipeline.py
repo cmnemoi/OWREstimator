@@ -15,7 +15,8 @@ class World:
 
     def __init__(self, directory: Path) -> None:
         self.models = directory / "models"
-        self._collected = directory / "tas.jsonl"
+        self._collected = directory / "data/collected_tas.jsonl"
+        self._collected.parent.mkdir()
         self._generator = np.random.default_rng(0)
         self._nb_of_tases = 0
 
@@ -72,6 +73,7 @@ def test_a_few_new_tases_are_monitored_without_retraining(world: World) -> None:
     summary = world.run_pipeline("2027-02-01")
 
     assert "No retraining" in summary
+    assert "Drifts: not enough data" in summary
     assert world.training_set_size() == 150
     assert [
         (run["date"], run["nb_of_new_examples"], run["retraining"])
@@ -89,6 +91,7 @@ def test_enough_new_tases_trigger_a_retraining(world: World) -> None:
     assert "New model trained" in summary
     assert "| Deployed model |" in summary
     assert "| New model |" in summary
+    assert "Drifts: none detected" in summary
     assert world.training_set_size() == 190
 
 

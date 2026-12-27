@@ -112,12 +112,11 @@ def _summarize(
         Retraining.ACCEPTED: "New model trained: it beats the baseline.",
         Retraining.REJECTED: "New model rejected: it does not beat the baseline.",
     }[retraining]
-    drifted = [drift.name for drift in report.drifts if drift.status == Status.DRIFT]
     lines = [
         f"**{decision}**",
         "",
         f"- New TASes since the last training: {report.nb_of_new_examples}",
-        f"- Drifts: {', '.join(drifted) or 'none detected'}",
+        f"- Drifts: {_summarize_drifts(report)}",
         "",
     ]
     performances = {
@@ -132,13 +131,20 @@ def _summarize(
     ]
     if rows:
         lines += [
-            "On TASes that neither model learned from:",
+            "On the new TASes, before learning from them:",
             "",
             "| | Median relative error | Mean absolute error |",
             "|---|---|---|",
             *rows,
         ]
     return "\n".join(lines).strip() + "\n"
+
+
+def _summarize_drifts(report: MonitoringReport) -> str:
+    if report.nb_of_new_examples < MIN_EXAMPLES:
+        return "not enough data"
+    drifted = [drift.name for drift in report.drifts if drift.status == Status.DRIFT]
+    return ", ".join(drifted) or "none detected"
 
 
 def main() -> None:
