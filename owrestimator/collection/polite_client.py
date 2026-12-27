@@ -13,7 +13,7 @@ import requests
 MAX_ATTEMPTS = 5
 FIRST_BACKOFF_IN_SECONDS = 5
 MAX_BACKOFF_IN_SECONDS = 300
-MAX_RETRY_AFTER_IN_SECONDS = 3600
+MAX_WAIT_IN_SECONDS = 3600
 TIMEOUT_IN_SECONDS = 30
 CACHE_LIFETIME_IN_SECONDS = 7 * 24 * 3600
 
@@ -47,12 +47,16 @@ class PoliteClient:
         seconds_between_requests: float,
         user_agent: str,
         cache_directory: Path,
+        cache_lifetime: float = CACHE_LIFETIME_IN_SECONDS,
+        max_wait: float = MAX_WAIT_IN_SECONDS,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._base_url = base_url
         self._seconds_between_requests = seconds_between_requests
         self._cache_directory = cache_directory
+        self._cache_lifetime = cache_lifetime
+        self._max_wait = max_wait
         self._sleep = sleep
         self._clock = clock
         self._next_request_at = float("-inf")
@@ -63,7 +67,7 @@ class PoliteClient:
         request = requests.Request("GET", f"{self._base_url}/{path}", params=params)
         prepared_request = self._session.prepare_request(request)
         cache_file = self._cache_file(prepared_request.url or "")
-        if _is_fresh(cache_file):
+        if self._is_fresh(cache_file):
             return json.loads(cache_file.read_text(encoding="utf-8"))
 
         payload = self._fetch(prepared_request.url or "")
@@ -80,7 +84,10 @@ class PoliteClient:
         raise ServiceUnavailable(f"{url} failed {MAX_ATTEMPTS} times")
 
     def _send(self, url: str) -> Optional[requests.Response]:
-        self._sleep(max(0.0, self._next_request_at - self._clock()))
+        wait = max(0.0, self._next_request_at - self._clock())
+        if wait > self._max_wait:
+            raise ServiceUnavailable(f"{url} must wait {wait:.0f} s")
+        self._sleep(wait)
         try:
             return self._session.get(url, timeout=TIMEOUT_IN_SECONDS)
         except (requests.ConnectionError, requests.Timeout) as error:
@@ -95,10 +102,7 @@ class PoliteClient:
         status = "no response" if response is None else response.status_code
         if status in TOO_FAST:
             self._seconds_between_requests *= 2
-        requested_wait = _retry_after(response)
-        if requested_wait > MAX_RETRY_AFTER_IN_SECONDS:
-            raise ServiceUnavailable(f"{url} asks to wait {requested_wait:.0f} s")
-        wait = requested_wait + _full_jitter_backoff(attempt)
+        wait = _retry_after(response) + _full_jitter_backoff(attempt)
         logger.warning(
             "%s: %s, retrying in %.0f s or more, then one request every %.1f s",
             url,
@@ -107,6 +111,12 @@ class PoliteClient:
             self._seconds_between_requests,
         )
         self._next_request_at = max(self._next_request_at, self._clock() + wait)
+
+    def _is_fresh(self, cache_file: Path) -> bool:
+        return (
+            cache_file.exists()
+            and time.time() - cache_file.stat().st_mtime < self._cache_lifetime
+        )
 
     def _cache_file(self, url: str) -> Path:
         return (
@@ -139,10 +149,3 @@ def _retry_after(response: Optional[requests.Response]) -> float:
     except (TypeError, ValueError):
         return 0.0
     return max(0.0, (date - datetime.now(timezone.utc)).total_seconds())
-
-
-def _is_fresh(cache_file: Path) -> bool:
-    return (
-        cache_file.exists()
-        and time.time() - cache_file.stat().st_mtime < CACHE_LIFETIME_IN_SECONDS
-    )

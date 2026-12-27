@@ -202,3 +202,45 @@ def test_client_keeps_its_pace_after_a_server_failure(
     client.get("games", name="b")
 
     assert time.now - first_success_at == 10
+
+
+def test_impatient_client_fails_instead_of_making_its_user_wait(
+    api: FakeApi, time: FakeTime, tmp_path: Path
+) -> None:
+    client = PoliteClient(
+        api.url,
+        seconds_between_requests=1,
+        user_agent="OWREstimator",
+        cache_directory=tmp_path,
+        max_wait=5,
+        sleep=time.sleep,
+        clock=lambda: time.now,
+    )
+    api.responses = [(429, {"Retry-After": "600"}, {})]
+
+    for _ in range(2):
+        with pytest.raises(ServiceUnavailable):
+            client.get("games")
+
+    assert api.nb_of_requests == 1
+    assert time.now == 0
+
+
+def test_expired_cache_is_not_used(
+    api: FakeApi, time: FakeTime, tmp_path: Path
+) -> None:
+    client = PoliteClient(
+        api.url,
+        seconds_between_requests=1,
+        user_agent="OWREstimator",
+        cache_directory=tmp_path,
+        cache_lifetime=0,
+        sleep=time.sleep,
+        clock=lambda: time.now,
+    )
+    api.responses = [OK, OK]
+
+    client.get("games")
+    client.get("games")
+
+    assert api.nb_of_requests == 2
