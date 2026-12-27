@@ -11,6 +11,7 @@ def payload(id: int, obsoleted_by: object = None) -> dict:
         "frames": 36000,
         "systemFrameRate": 60,
         "authors": ["Tarzan"],
+        "createTimestamp": "2004-04-19T21:00:00",
     }
 
 

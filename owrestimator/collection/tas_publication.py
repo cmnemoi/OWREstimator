@@ -9,6 +9,7 @@ class TasPublication:
     goal: str
     system: str
     time: float
+    published_on: str
 
     @classmethod
     def from_payload(cls, payload: dict[str, Any]) -> "TasPublication":
@@ -18,6 +19,7 @@ class TasPublication:
             goal=payload["goal"] or "",
             system=payload["systemCode"],
             time=payload["frames"] / payload["systemFrameRate"],
+            published_on=payload["createTimestamp"][:10],
         )
 
 

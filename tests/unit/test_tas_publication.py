@@ -11,6 +11,7 @@ BUBBLE_BOBBLE = {
     "frames": 98303,
     "systemFrameRate": 60,
     "authors": ["Tarzan"],
+    "createTimestamp": "2004-04-19T21:00:00",
 }
 
 
@@ -21,6 +22,7 @@ def test_publication_is_read_from_tasvideos_payload() -> None:
         goal="warpless, 2 players",
         system="NES",
         time=pytest.approx(1638.383, abs=0.001),
+        published_on="2004-04-19",
     )
 
 

@@ -27,7 +27,7 @@ def collect(
     world_record: Optional[WorldRecord] = WARPLESS_RECORD,
 ) -> TrainingExample:
     return collect_training_example(
-        TasPublication(64, "Bubble Bobble", goal, "NES", 1638.4),
+        TasPublication(64, "Bubble Bobble", goal, "NES", 1638.4, "2004-04-19"),
         find_game=lambda name, system: game,
         get_world_record=lambda game, leaderboard: (
             world_record if leaderboard == WARPLESS else None
@@ -46,6 +46,8 @@ def test_tas_is_compared_with_the_record_of_its_own_subcategory() -> None:
         released_year=1986,
         wr_time=1800.0,
         nb_of_runs=12,
+        system="NES",
+        published_on="2004-04-19",
     )
 
 

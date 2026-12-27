@@ -36,6 +36,8 @@ class TrainingExample:
     wr_time: Optional[float] = None
     nb_of_runs: Optional[int] = None
     rejection: Optional[str] = None
+    system: Optional[str] = None
+    published_on: Optional[str] = None
 
 
 FindGame = Callable[[str, str], Optional[Game]]
@@ -48,7 +50,12 @@ def collect_training_example(
     get_world_record: GetWorldRecord,
 ) -> TrainingExample:
     example = TrainingExample(
-        publication.id, publication.game, publication.goal, publication.time
+        publication_id=publication.id,
+        game=publication.game,
+        goal=publication.goal,
+        tas_time=publication.time,
+        system=publication.system,
+        published_on=publication.published_on,
     )
 
     game = find_game(publication.game, publication.system)
