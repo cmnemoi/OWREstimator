@@ -1,5 +1,8 @@
+import re
 from dataclasses import dataclass
 from typing import Any
+
+REGION = re.compile(r"\s*\((USA|Europe|Japan|World)[^)]*\)$")
 
 
 @dataclass(frozen=True)
@@ -28,4 +31,5 @@ def _game_name(payload: dict[str, Any]) -> str:
     title = payload["title"].removeprefix(payload["systemCode"]).strip()
     first_author = [*payload["authors"], payload.get("additionalAuthors")][0]
     title_without_authors = title.rsplit(f" by {first_author}", 1)[0]
-    return title_without_authors.removesuffix(f'"{payload["goal"]}"').strip()
+    name = title_without_authors.removesuffix(f'"{payload["goal"]}"').strip()
+    return REGION.sub("", name)

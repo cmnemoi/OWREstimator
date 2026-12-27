@@ -47,3 +47,12 @@ def test_publication_credited_only_to_additional_authors_is_read() -> None:
     publication = TasPublication.from_payload(payload)
 
     assert (publication.game, publication.goal) == ("Bubble Bobble", "")
+
+
+def test_region_is_not_part_of_the_game_name() -> None:
+    payload = BUBBLE_BOBBLE | {
+        "title": "NES Deadly Towers (USA) by Tarzan in 27:18.383",
+        "goal": "baseline",
+    }
+
+    assert TasPublication.from_payload(payload).game == "Deadly Towers"
