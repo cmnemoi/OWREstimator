@@ -141,7 +141,7 @@ def _summarize(
     ]
     if rows:
         lines += [
-            "On the new TASes, before learning from them:",
+            f"On the {report.nb_of_new_tases} new TASes, before learning from them:",
             "",
             "| | Median relative error | Mean absolute error |",
             "|---|---|---|",

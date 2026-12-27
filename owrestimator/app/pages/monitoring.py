@@ -10,6 +10,7 @@ from joblib import load
 from owrestimator.collection.collection_log import CollectionLog
 from owrestimator.monitoring.drift import MIN_EXAMPLES, Drift, Status
 from owrestimator.monitoring.monitor import (
+    MonitoringReport,
     monitor,
     tas_share,
 )
@@ -79,8 +80,8 @@ def show_monitoring() -> None:
         "the model was certainly wrong.",
     )
 
-    st.subheader("Is the model still right about new TASes?")
-    _show_history(model["median_relative_error"])
+    _show_history()
+    _show_error_on_new_tases(report, expected_error=model["median_relative_error"])
 
     st.subheader("Do the data still look like the training set?")
     st.dataframe(_drift_table(report.drifts), hide_index=True, use_container_width=True)
@@ -137,46 +138,47 @@ def _drift_table(drifts: list[Drift]) -> pd.DataFrame:
     ).round({"Distance": 2})
 
 
-def _show_history(expected_error: float) -> None:
+def _show_history() -> None:
     lines = (MODELS / HISTORY_FILE).read_text().splitlines()
-    runs = [json.loads(line) for line in lines]
-    history = pd.DataFrame(
-        {
-            "Date": run["date"],
-            "Median relative error": run["performance"]["median_relative_error"],
-            "New TASes": run["nb_of_new_tases"],
-        }
-        for run in runs
-        if run["performance"] is not None
-    )
-    if history.empty:
-        st.caption("The answer comes with the first TASes published after training.")
+    history = pd.DataFrame(json.loads(line) for line in lines)
+    if len(history) < 2:
+        st.caption("The history starts with the second run of the pipeline.")
         return
-    error_axis = alt.Y(
-        "Median relative error:Q", axis=alt.Axis(format="%"), scale=alt.Scale(zero=True)
-    )
-    line = (
+    chart = (
         alt.Chart(history)
         .mark_line(color=ACCENT, strokeWidth=2, point={"size": 70, "color": ACCENT})
         .encode(
-            x=alt.X("Date:T", title=None, axis=alt.Axis(grid=False)),
-            y=error_axis,
+            x=alt.X("date:T", title=None, axis=alt.Axis(grid=False)),
+            y=alt.Y(
+                "nb_of_beaten_predictions:Q",
+                title="Beaten predictions",
+                axis=alt.Axis(tickMinStep=1, format="d"),
+            ),
             tooltip=[
-                "Date:T",
-                alt.Tooltip("Median relative error:Q", format=".1%"),
-                "New TASes:Q",
+                alt.Tooltip("date:T", title="Date"),
+                alt.Tooltip("nb_of_beaten_predictions:Q", title="Beaten predictions"),
+                alt.Tooltip("nb_of_improved_records:Q", title="Improved records"),
+                alt.Tooltip("nb_of_new_tases:Q", title="New TASes"),
             ],
         )
     )
-    expectation = (
-        alt.Chart(pd.DataFrame({"Median relative error": [expected_error]}))
-        .mark_rule(color=CONTEXT)
-        .encode(y=error_axis)
-    )
-    st.altair_chart(expectation + line, use_container_width=True)
-    st.caption(
-        "Error of the deployed model on TASes it never saw. "
-        f"The gray line is the error measured at training: {expected_error:.1%}."
+    st.altair_chart(chart, use_container_width=True)
+    st.caption("It starts again from zero each time the model is retrained.")
+
+
+def _show_error_on_new_tases(report: MonitoringReport, expected_error: float) -> None:
+    if report.performance is None or report.nb_of_new_tases < MIN_EXAMPLES:
+        st.caption(
+            f"The error on new TASes is shown from {MIN_EXAMPLES} of them: "
+            "below, a single odd TAS would change everything."
+        )
+        return
+    error = report.performance.median_relative_error
+    st.metric(
+        "Error on new TASes",
+        f"{error:.1%}",
+        delta=f"{(error - expected_error) * 100:+.1f} pts since the training",
+        delta_color="inverse",
     )
 
 

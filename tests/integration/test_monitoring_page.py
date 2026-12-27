@@ -58,3 +58,23 @@ def test_page_shows_the_records_that_fell(world: World) -> None:
 
     assert metrics["Improved records"] == "12"
     assert int(metrics["Beaten predictions"]) <= 12
+
+
+def test_error_on_a_few_tases_is_not_shown(world: World) -> None:
+    world.publish(150)
+    world.run_pipeline("2027-01-01")
+    world.publish(2)
+
+    labels = [metric.label for metric in open_page().metric]
+
+    assert "Error on new TASes" not in labels
+
+
+def test_error_on_enough_tases_is_shown(world: World) -> None:
+    world.publish(150)
+    world.run_pipeline("2027-01-01")
+    world.publish(30)
+
+    labels = [metric.label for metric in open_page().metric]
+
+    assert "Error on new TASes" in labels

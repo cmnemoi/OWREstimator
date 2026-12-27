@@ -96,6 +96,7 @@ def test_enough_new_tases_trigger_a_retraining(world: World) -> None:
     summary = world.run_pipeline("2027-02-01")
 
     assert "New model trained" in summary
+    assert "On the 40 new TASes" in summary
     assert "| Deployed model |" in summary
     assert "| New model |" in summary
     assert "Drifts: none detected" in summary
