@@ -11,22 +11,26 @@ import pandas as pd
 from joblib import load
 
 from owrestimator.collection.collection_log import CollectionLog
-from owrestimator.monitoring.drift import MIN_EXAMPLES, Status
+from owrestimator.monitoring.drift import Status
 from owrestimator.monitoring.monitor import (
+    NOTHING_TO_MONITOR,
     MonitoringReport,
     examples_since_training,
     monitor,
 )
-from owrestimator.training.dataset import build_dataset
+from owrestimator.training.dataset import build_leaderboards
 from owrestimator.training.evaluation import Metrics, measure
 from owrestimator.training.retrain import (
     MODEL_FILE,
     TRAINING_SET_FILE,
     BaselineNotBeaten,
+    load_training_set,
     retrain,
 )
 
 HISTORY_FILE = "monitoring_history.jsonl"
+# Provisional: to be set from the backtest, once real data is collected.
+MIN_CHANGES_TO_RETRAIN = 30
 
 
 class Retraining(str, Enum):
@@ -37,23 +41,22 @@ class Retraining(str, Enum):
 
 def run_pipeline(collected_path: Path, models_directory: Path, today: str) -> str:
     """Monitor the deployed model, retrain it if needed, and summarize it all."""
-    dataset = build_dataset(CollectionLog(collected_path).examples())
+    leaderboards = build_leaderboards(CollectionLog(collected_path).examples())
     is_first_model = not (models_directory / MODEL_FILE).exists()
     report = (
-        MonitoringReport(nb_of_new_examples=0, performance=None, drifts=[])
+        NOTHING_TO_MONITOR
         if is_first_model
-        else _monitor_deployed_model(models_directory, dataset)
+        else _monitor_deployed_model(models_directory, leaderboards)
     )
-    new_ids = _new_publication_ids(models_directory, dataset)
+    new_ids = _new_publication_ids(models_directory, leaderboards)
 
-    # Below this number of new TASes, no drift can be measured.
     retraining = Retraining.NOT_NEEDED
-    if is_first_model or report.nb_of_new_examples >= MIN_EXAMPLES:
+    if is_first_model or report.nb_of_changes >= MIN_CHANGES_TO_RETRAIN:
         retraining = _retrain(collected_path, models_directory)
 
     new_model_performance = (
         _performance_on(new_ids, models_directory)
-        if retraining == Retraining.ACCEPTED and not is_first_model
+        if retraining == Retraining.ACCEPTED and report.nb_of_new_tases > 0
         else None
     )
     _append_to_history(models_directory, today, report, retraining)
@@ -61,18 +64,21 @@ def run_pipeline(collected_path: Path, models_directory: Path, today: str) -> st
 
 
 def _monitor_deployed_model(
-    models_directory: Path, dataset: pd.DataFrame
+    models_directory: Path, leaderboards: pd.DataFrame
 ) -> MonitoringReport:
-    training_set = pd.read_csv(models_directory / TRAINING_SET_FILE)
+    training_set = load_training_set(models_directory)
     model = load(models_directory / MODEL_FILE)
-    return monitor(model, training_set, examples_since_training(dataset, training_set))
+    return monitor(model, training_set, leaderboards)
 
 
-def _new_publication_ids(models_directory: Path, dataset: pd.DataFrame) -> pd.Series:
-    path = models_directory / TRAINING_SET_FILE
-    if not path.exists():
-        return dataset["publication_id"]
-    return examples_since_training(dataset, pd.read_csv(path))["publication_id"]
+def _new_publication_ids(
+    models_directory: Path, leaderboards: pd.DataFrame
+) -> pd.Series:
+    if not (models_directory / TRAINING_SET_FILE).exists():
+        return leaderboards["publication_id"]
+    return examples_since_training(leaderboards, load_training_set(models_directory))[
+        "publication_id"
+    ]
 
 
 def _retrain(collected_path: Path, models_directory: Path) -> Retraining:
@@ -85,7 +91,7 @@ def _retrain(collected_path: Path, models_directory: Path) -> Retraining:
 
 def _performance_on(publication_ids: pd.Series, models_directory: Path) -> Metrics:
     """Cross-validated, thus comparable with a model that never saw these TASes."""
-    training_set = pd.read_csv(models_directory / TRAINING_SET_FILE)
+    training_set = load_training_set(models_directory)
     rows = training_set[training_set["publication_id"].isin(publication_ids)]
     return measure(rows["tas_time"], rows["prediction"])
 
@@ -108,14 +114,18 @@ def _summarize(
     new_model_performance: Optional[Metrics],
 ) -> str:
     decision = {
-        Retraining.NOT_NEEDED: f"No retraining: fewer than {MIN_EXAMPLES} new TASes.",
+        Retraining.NOT_NEEDED: (
+            f"No retraining: fewer than {MIN_CHANGES_TO_RETRAIN} new TASes or records."
+        ),
         Retraining.ACCEPTED: "New model trained: it beats the baseline.",
         Retraining.REJECTED: "New model rejected: it does not beat the baseline.",
     }[retraining]
     lines = [
         f"**{decision}**",
         "",
-        f"- New TASes since the last training: {report.nb_of_new_examples}",
+        f"- New TASes since the last training: {report.nb_of_new_tases}",
+        f"- Improved world records: {report.nb_of_improved_records}, "
+        f"of which {report.nb_of_beaten_predictions} beat the predicted limit",
         f"- Drifts: {_summarize_drifts(report)}",
         "",
     ]
@@ -141,10 +151,12 @@ def _summarize(
 
 
 def _summarize_drifts(report: MonitoringReport) -> str:
-    if report.nb_of_new_examples < MIN_EXAMPLES:
-        return "not enough data"
     drifted = [drift.name for drift in report.drifts if drift.status == Status.DRIFT]
-    return ", ".join(drifted) or "none detected"
+    unknown = [
+        drift.name for drift in report.drifts if drift.status == Status.NOT_ENOUGH_DATA
+    ]
+    summary = ", ".join(drifted) or "none detected"
+    return summary + (f" (not enough data: {', '.join(unknown)})" if unknown else "")
 
 
 def main() -> None:

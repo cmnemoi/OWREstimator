@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       collect:
-        description: "Collect the new TASes first (takes hours)"
+        description: "Collect the new TASes and world records first (takes hours)"
         type: boolean
         default: false
 
@@ -40,10 +40,10 @@ jobs:
           python-version-file: ".python-version"
       - name: Install dependencies
         run: uv sync --locked --no-group dev
-      - name: Collect new TASes
+      - name: Collect new TASes and world records
         if: github.event_name == 'schedule' || inputs.collect
         run: >
-          uv run python -m owrestimator.collection
+          uv run python -m owrestimator.collection --refresh
           --contact "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
       - name: Monitor and retrain
         run: |

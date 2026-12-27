@@ -13,13 +13,21 @@ class InvalidDataset(Exception):
 
 
 def build_dataset(examples: list[TrainingExample]) -> pd.DataFrame:
+    return keep_best_possible_times(build_leaderboards(examples))
+
+
+def build_leaderboards(examples: list[TrainingExample]) -> pd.DataFrame:
     accepted = [asdict(example) for example in examples if example.rejection is None]
     if not accepted:
         raise InvalidDataset("The dataset has no accepted example")
 
     dataset = pd.DataFrame(accepted).drop(columns="rejection")
     _refuse_corrupted_values(dataset)
+    return dataset
 
+
+def keep_best_possible_times(dataset: pd.DataFrame) -> pd.DataFrame:
+    """A TAS that humans have beaten does not tell the best possible time."""
     is_best_possible_time = dataset["tas_time"] < dataset["wr_time"]
     return (
         dataset[is_best_possible_time]

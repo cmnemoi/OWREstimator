@@ -34,17 +34,20 @@ The collection never hurries the sites: one request at a time, 60 s apart on TAS
 Both sites restrict AI uses in their robots.txt (speedrun.com: `ai-train=no`). Ask for their agreement before a full collection.
 
 # Monitoring
-Each TAS published after the training is a label the model never saw. `make pipeline` uses them to measure:
+World records fall far more often than TASes are published, so `make pipeline` watches both:
 
- * **Data drift**: are the games of the new TASes like those of the training set?
- * **Target drift**: do TASes still save the same share of the world record?
- * **Concept drift**: are the errors of the deployed model larger than at training?
+ * **Beaten predictions**: a record faster than the best possible time predicted at training proves the model wrong. The opposite proves nothing: only TASes measure the error.
+ * **Data drift**: do the leaderboards of today still look like the training set?
+ * **Target drift**: do TASes still take the same share of the world record?
+ * **Concept drift**: are the errors of the deployed model on new TASes larger than at training?
 
-Each one is a Kolmogorov-Smirnov test, which raises an alert when `p < 0.01` and the distance is at least 0.1. Below 30 new TASes, there is not enough data to conclude, and the model is not retrained.
+Drifts are Kolmogorov-Smirnov tests, which raise an alert when `p < 0.01` and the distance is at least 0.1, and need at least 30 examples. The model is retrained after 30 changes (new TASes and improved records), a provisional threshold.
+
+`make backtest` replays the model at the start of each year since 2016, from the dates of the runs, and counts the predictions beaten since. It is approximate: a leaderboard only keeps the best run of each player.
 
 The Monitoring page of the app shows these signals, the error by leaderboard size and the outcome of the collection.
 
-The `Retraining` workflow collects the new TASes every month, runs the pipeline and opens a pull request that compares the deployed model with the new one. Merging it deploys the new model. The monthly run is off until the repository variable `COLLECTION_ENABLED` is `true`, and it needs the setting "Allow GitHub Actions to create and approve pull requests".
+The `Retraining` workflow collects the new TASes and refreshes the world records every month, runs the pipeline and opens a pull request that compares the deployed model with the new one. Merging it deploys the new model. The monthly run is off until the repository variable `COLLECTION_ENABLED` is `true`, and it needs the setting "Allow GitHub Actions to create and approve pull requests".
 
 # Code and ressources used
 **Python version 3.10**

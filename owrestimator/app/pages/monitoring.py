@@ -10,13 +10,15 @@ from joblib import load
 from owrestimator.collection.collection_log import CollectionLog
 from owrestimator.monitoring.drift import MIN_EXAMPLES, Drift, Status
 from owrestimator.monitoring.monitor import (
-    examples_since_training,
     monitor,
     tas_share,
 )
 from owrestimator.pipeline import HISTORY_FILE
-from owrestimator.training.dataset import build_dataset
-from owrestimator.training.retrain import MODEL_FILE, REPORT_FILE, TRAINING_SET_FILE
+from owrestimator.training.dataset import (
+    build_leaderboards,
+    keep_best_possible_times,
+)
+from owrestimator.training.retrain import MODEL_FILE, REPORT_FILE, load_training_set
 
 MODELS = Path("models")
 COLLECTED = Path("data/collected_tas.jsonl")
@@ -24,7 +26,7 @@ COLLECTED = Path("data/collected_tas.jsonl")
 ACCENT = "#257de0"
 CONTEXT = "#8a8a8a"
 TRAINING = "Training set"
-NEW = "New TASes"
+NOW = "Today"
 NB_OF_BINS = 8
 
 SIGNALS = {
@@ -48,13 +50,13 @@ def show_monitoring() -> None:
         return
 
     training_report = json.loads((MODELS / REPORT_FILE).read_text())
-    training_set = pd.read_csv(MODELS / TRAINING_SET_FILE)
+    training_set = load_training_set(MODELS)
     collected = CollectionLog(COLLECTED).examples()
-    new_examples = examples_since_training(build_dataset(collected), training_set)
-    report = monitor(load(MODELS / MODEL_FILE), training_set, new_examples)
+    leaderboards = build_leaderboards(collected)
+    report = monitor(load(MODELS / MODEL_FILE), training_set, leaderboards)
 
     model, baseline = training_report["model"], training_report["baseline"]
-    error, size, new, alerts = st.columns(4)
+    error, size, alerts = st.columns(3)
     error.metric(
         "Typical error",
         f"{model['median_relative_error']:.1%}",
@@ -64,19 +66,30 @@ def show_monitoring() -> None:
         "and its gap with the baseline (the median improvement).",
     )
     size.metric("TASes learned from", len(training_set))
-    new.metric("New TASes since", len(new_examples))
     alerts.metric("Alerts", sum(d.status == Status.DRIFT for d in report.drifts))
+
+    st.subheader("What happened since the training?")
+    tases, records, beaten = st.columns(3)
+    tases.metric("New TASes", report.nb_of_new_tases)
+    records.metric("Improved records", report.nb_of_improved_records)
+    beaten.metric(
+        "Beaten predictions",
+        report.nb_of_beaten_predictions,
+        help="Records now faster than the best possible time predicted at training: "
+        "the model was certainly wrong.",
+    )
 
     st.subheader("Is the model still right about new TASes?")
     _show_history(model["median_relative_error"])
 
-    st.subheader("What has changed since the training?")
+    st.subheader("Do the data still look like the training set?")
     st.dataframe(_drift_table(report.drifts), hide_index=True, use_container_width=True)
     st.caption(
-        f"Kolmogorov-Smirnov tests, from {MIN_EXAMPLES} new TASes. "
+        "Kolmogorov-Smirnov tests between the training set and the leaderboards of "
+        f"today. The model error needs {MIN_EXAMPLES} new TASes. "
         "The distance goes from 0 (same distribution) to 1."
     )
-    _show_distributions(training_set, new_examples)
+    _show_distributions(training_set, keep_best_possible_times(leaderboards))
 
     st.subheader("Where is the model wrong?")
     _show_bars(
@@ -131,7 +144,7 @@ def _show_history(expected_error: float) -> None:
         {
             "Date": run["date"],
             "Median relative error": run["performance"]["median_relative_error"],
-            "New TASes": run["nb_of_new_examples"],
+            "New TASes": run["nb_of_new_tases"],
         }
         for run in runs
         if run["performance"] is not None
@@ -167,14 +180,14 @@ def _show_history(expected_error: float) -> None:
     )
 
 
-def _show_distributions(training_set: pd.DataFrame, new_examples: pd.DataFrame) -> None:
+def _show_distributions(training_set: pd.DataFrame, dataset: pd.DataFrame) -> None:
     signals = [name for name in SIGNALS if name != "error"]
     signal = st.selectbox(
         "Compare the distributions of:", signals, format_func=lambda s: SIGNALS[s][0]
     )
     samples = {
         TRAINING: training_set.assign(tas_share=tas_share(training_set))[signal],
-        NEW: new_examples.assign(tas_share=tas_share(new_examples))[signal],
+        NOW: dataset.assign(tas_share=tas_share(dataset))[signal],
     }
     shares = _share_per_bin(samples, is_logarithmic=signal in LOGARITHMIC)
     chart = (
@@ -184,11 +197,11 @@ def _show_distributions(training_set: pd.DataFrame, new_examples: pd.DataFrame) 
             x=alt.X(
                 "Range:O", sort=None, title=SIGNALS[signal][0], axis={"labelAngle": 0}
             ),
-            xOffset=alt.XOffset("Sample:N", sort=[TRAINING, NEW]),
+            xOffset=alt.XOffset("Sample:N", sort=[TRAINING, NOW]),
             y=alt.Y("Share:Q", axis=alt.Axis(format="%"), title="Share of TASes"),
             color=alt.Color(
                 "Sample:N",
-                scale=alt.Scale(domain=[TRAINING, NEW], range=[CONTEXT, ACCENT]),
+                scale=alt.Scale(domain=[TRAINING, NOW], range=[CONTEXT, ACCENT]),
                 legend=alt.Legend(orient="top", title=None),
             ),
             tooltip=["Sample:N", "Range:O", alt.Tooltip("Share:Q", format=".1%")],
@@ -235,7 +248,7 @@ def _show_bars(
 
 st.title("Model monitoring")
 st.write(
-    "Each new TAS tells whether the model predicted the right time, "
-    "so this page compares them with what the model learned from."
+    "World records keep falling and TASes keep being published: this page tells "
+    "whether they prove the model wrong."
 )
 show_monitoring()

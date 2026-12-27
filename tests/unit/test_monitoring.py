@@ -13,6 +13,9 @@ def examples(size: int, first_id: int = 0, nb_of_runs: int = 50) -> pd.DataFrame
     return pd.DataFrame(
         {
             "publication_id": range(first_id, first_id + size),
+            "game": [f"game {id}" for id in range(first_id, first_id + size)],
+            "category": "Any%",
+            "subcategory": "",
             "wr_time": wr_times,
             "released_year": GENERATOR.integers(1985, 2005, size),
             "nb_of_runs": GENERATOR.integers(1, nb_of_runs, size),
@@ -72,10 +75,10 @@ def test_only_larger_errors_are_a_concept_drift() -> None:
     assert measure_error_drift(reference, reference[:100] / 3).status == Status.STABLE
 
 
-def test_only_unseen_tases_are_monitored() -> None:
-    dataset = examples(10)
+def test_only_unseen_tases_are_new() -> None:
+    leaderboards = examples(10)
 
-    unseen = examples_since_training(dataset, training_set=dataset[:8])
+    unseen = examples_since_training(leaderboards, training_set=leaderboards[:8])
 
     assert unseen["publication_id"].tolist() == [8, 9]
 
@@ -83,7 +86,7 @@ def test_only_unseen_tases_are_monitored() -> None:
 def test_model_still_right_on_new_tases_has_no_concept_drift() -> None:
     report = monitor(ModelPredicting(0.85), training_set(), examples(100, 1000))
 
-    assert report.nb_of_new_examples == 100
+    assert report.nb_of_new_tases == 100
     assert report.performance is not None
     assert report.performance.median_relative_error == pytest.approx(0.03, abs=0.02)
     assert report.drift_of("error").status == Status.STABLE
@@ -96,16 +99,53 @@ def test_model_now_wrong_on_new_tases_has_a_concept_drift() -> None:
 
 
 def test_data_drift_is_located_on_its_feature() -> None:
-    popular_games = examples(100, 1000, nb_of_runs=5000)
+    training = training_set()
+    more_popular = training.assign(nb_of_runs=training["nb_of_runs"] * 10)
 
-    report = monitor(ModelPredicting(0.85), training_set(), popular_games)
+    report = monitor(ModelPredicting(0.85), training, more_popular)
 
     assert report.drift_of("nb_of_runs").status == Status.DRIFT
     assert report.drift_of("wr_time").status == Status.STABLE
 
 
-def test_monitoring_without_new_tas() -> None:
-    report = monitor(ModelPredicting(0.85), training_set(), examples(0))
+def test_nothing_new() -> None:
+    training = training_set()
 
+    report = monitor(ModelPredicting(0.85), training, training)
+
+    assert report.nb_of_changes == 0
+    assert report.nb_of_beaten_predictions == 0
     assert report.performance is None
-    assert {drift.status for drift in report.drifts} == {Status.NOT_ENOUGH_DATA}
+    assert report.drift_of("error").status == Status.NOT_ENOUGH_DATA
+
+
+def test_records_falling_close_to_the_tas_are_a_target_drift() -> None:
+    training = training_set()
+    better_records = training.assign(wr_time=training["tas_time"] * 1.01)
+
+    report = monitor(ModelPredicting(0.85), training, better_records)
+
+    assert report.nb_of_improved_records == 300
+    assert report.drift_of("tas_share").status == Status.DRIFT
+
+
+def test_a_record_under_the_predicted_limit_proves_the_model_wrong() -> None:
+    training = training_set()
+    records = training["wr_time"].copy()
+    records.iloc[0] = training["prediction"].iloc[0] - 1
+    records.iloc[1] = training["prediction"].iloc[1] + 1
+
+    report = monitor(ModelPredicting(0.85), training, training.assign(wr_time=records))
+
+    assert report.nb_of_improved_records == 2
+    assert report.nb_of_beaten_predictions == 1
+
+
+def test_a_record_faster_than_the_tas_is_still_monitored() -> None:
+    training = training_set()
+    records = training["wr_time"].copy()
+    records.iloc[0] = training["tas_time"].iloc[0] / 2
+
+    report = monitor(ModelPredicting(0.85), training, training.assign(wr_time=records))
+
+    assert report.nb_of_beaten_predictions == 1

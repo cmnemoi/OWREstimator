@@ -71,6 +71,13 @@ def retrain(collected_path: Path, output_directory: Path) -> None:
     )
 
 
+def load_training_set(models_directory: Path) -> pd.DataFrame:
+    """Read exact times: a rounded one would look like an improved record."""
+    return pd.read_csv(
+        models_directory / TRAINING_SET_FILE, float_precision="round_trip"
+    )
+
+
 def _describe(collected_path: Path, dataset: pd.DataFrame) -> dict[str, Any]:
     return {
         "sha256": hashlib.sha256(collected_path.read_bytes()).hexdigest(),

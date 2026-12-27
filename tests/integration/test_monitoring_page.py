@@ -31,7 +31,7 @@ def test_page_shows_the_quality_of_the_deployed_model(world: World) -> None:
     metrics = {metric.label: metric.value for metric in open_page().metric}
 
     assert metrics["TASes learned from"] == "150"
-    assert metrics["New TASes since"] == "0"
+    assert metrics["New TASes"] == "0"
     assert metrics["Alerts"] == "0"
 
 
@@ -43,7 +43,18 @@ def test_page_shows_drifts_on_new_tases(world: World) -> None:
     page = open_page()
 
     metrics = {metric.label: metric.value for metric in page.metric}
-    assert metrics["New TASes since"] == "40"
+    assert metrics["New TASes"] == "40"
     assert int(metrics["Alerts"]) >= 1
     statuses = page.dataframe[0].value.set_index("Signal")["Status"]
     assert "Drift" in statuses["Model error"]
+
+
+def test_page_shows_the_records_that_fell(world: World) -> None:
+    world.publish(150)
+    world.run_pipeline("2027-01-01")
+    world.improve_records(12)
+
+    metrics = {metric.label: metric.value for metric in open_page().metric}
+
+    assert metrics["Improved records"] == "12"
+    assert int(metrics["Beaten predictions"]) <= 12
