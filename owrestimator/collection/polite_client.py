@@ -19,8 +19,9 @@ CACHE_LIFETIME_IN_SECONDS = 7 * 24 * 3600
 
 REFUSED = frozenset({401, 403})
 NOT_FOUND = frozenset({400, 404})
-# speedrun.com answers 420 when its rate limit is exceeded.
-TRANSIENT = frozenset({420, 429, 500, 502, 503, 504})
+# speedrun.com documents 420 when its rate limit is exceeded.
+TOO_FAST = frozenset({420, 429})
+TRANSIENT = TOO_FAST | {500, 502, 503, 504}
 
 logger = logging.getLogger(__name__)
 
@@ -91,11 +92,20 @@ class PoliteClient:
     def _postpone_next_request(
         self, url: str, attempt: int, response: Optional[requests.Response]
     ) -> None:
+        status = "no response" if response is None else response.status_code
+        if status in TOO_FAST:
+            self._seconds_between_requests *= 2
         requested_wait = _retry_after(response)
         if requested_wait > MAX_RETRY_AFTER_IN_SECONDS:
             raise ServiceUnavailable(f"{url} asks to wait {requested_wait:.0f} s")
         wait = requested_wait + _full_jitter_backoff(attempt)
-        logger.warning("%s: retrying in %.0f s or more", url, wait)
+        logger.warning(
+            "%s: %s, retrying in %.0f s or more, then one request every %.1f s",
+            url,
+            status,
+            wait,
+            self._seconds_between_requests,
+        )
         self._next_request_at = max(self._next_request_at, self._clock() + wait)
 
     def _cache_file(self, url: str) -> Path:

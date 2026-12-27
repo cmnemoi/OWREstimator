@@ -177,3 +177,28 @@ def test_missing_resource_is_not_retried(
         client.get("games")
 
     assert api.nb_of_requests == 1
+
+
+@pytest.mark.parametrize("status", [420, 429])
+def test_client_slows_down_for_good_once_it_was_too_fast(
+    api: FakeApi, client: PoliteClient, time: FakeTime, status: int
+) -> None:
+    api.responses = [(status, {}, {}), OK, OK]
+    client.get("games", name="a")
+    first_success_at = time.now
+
+    client.get("games", name="b")
+
+    assert time.now - first_success_at == 20
+
+
+def test_client_keeps_its_pace_after_a_server_failure(
+    api: FakeApi, client: PoliteClient, time: FakeTime
+) -> None:
+    api.responses = [(503, {}, {}), OK, OK]
+    client.get("games", name="a")
+    first_success_at = time.now
+
+    client.get("games", name="b")
+
+    assert time.now - first_success_at == 10
