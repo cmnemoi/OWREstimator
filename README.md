@@ -34,17 +34,10 @@ Both sites restrict AI uses in their robots.txt (speedrun.com: `ai-train=no`). A
 # Code and ressources used
 **Python version 3.10**
  
-**Packages:** pandas, numpy, sklearn, matplotlib, seaborn, beautiful soup, flask, streamlit, joblib
+**Packages:** pandas, numpy, sklearn, matplotlib, seaborn, streamlit, joblib, requests
  
-**Libraries** : [Python library for speedrun.com API](https://github.com/blha303/srcomapi)
- 
-**Scraper Repository:** https://github.com/kaparker/tutorials/blob/master/pythonscraper/websitescrapefasttrack.py
- 
-**Scraper Article:** https://blog.lesjeudis.com/web-scraping-avec-python (french)
- 
-**Flask Productionization:** https://www.analyticsvidhya.com/blog/2020/04/how-to-deploy-machine-learning-model-flask/
-
-# Data collection
+# Data collection (2021)
+The scripts that collected this first dataset are in the git history. See [Retraining](#retraining) for the current collection.
 ## Web scrapping 
 Tweaked the web scrapper above to scrape 2000+ games from tasvideos.org. With each game the following :
  * Time of the best TAS
@@ -89,12 +82,8 @@ I tried different models :
 The best model was the Gradient Boost Regressor with a MAE of ~388 seconds on test set.
 
 # Productionization
-In this step, I built a flask API web app prototype using the relevant link in reference on a local webserver. The prototype allows the user to type the name of the game, choose the category and returns the link of the world record, its time and the estimated best time.
- 
-A Streamlit app is also available.
+A Streamlit app lets the player type a game, choose one of its categories and subcategories, and compares the world record with the estimated best time.
 
-![Imgur](https://imgur.com/Fw1WrHB.png)
- 
 # Code quality
 - The code is formatted with [Ruff](https://github.com/charliermarsh/ruff).
 - The code is linted with [Ruff](https://github.com/charliermarsh/ruff).
