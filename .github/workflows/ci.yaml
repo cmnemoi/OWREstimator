@@ -9,7 +9,7 @@ on:
       - main
     paths:
       - ".github/workflows/**"
-      - "*.py"
+      - "**/*.py"
       - "pyproject.toml"
       - "uv.lock"
   workflow_dispatch:

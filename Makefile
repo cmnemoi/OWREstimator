@@ -22,7 +22,7 @@ setup-git-hooks:
 	git config core.hooksPath hooks
 
 test:
-	uv run pytest -v --cov=src --cov-report=xml
+	uv run pytest -v --cov=owrestimator --cov-report=xml
 
 train:
 	uv run python owrestimator/training/train.py
