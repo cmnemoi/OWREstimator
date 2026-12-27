@@ -18,7 +18,12 @@ TWO_DIFFICULTIES = Game(
     1986,
     [Leaderboard("any", "Any%", label, {}) for label in ("Easy", "Normal")],
 )
-WARPLESS_RECORD = WorldRecord(time=1800.0, nb_of_runs=12)
+WARPLESS_RECORD = WorldRecord(
+    time=1800.0,
+    nb_of_runs=2,
+    run_times=[1800.0, 1850.0],
+    run_dates=["2020-01-01", None],
+)
 
 
 def collect(
@@ -45,7 +50,9 @@ def test_tas_is_compared_with_the_record_of_its_own_subcategory() -> None:
         subcategory="Warpless",
         released_year=1986,
         wr_time=1800.0,
-        nb_of_runs=12,
+        nb_of_runs=2,
+        run_times=[1800.0, 1850.0],
+        run_dates=["2020-01-01", None],
         system="NES",
         published_on="2004-04-19",
     )

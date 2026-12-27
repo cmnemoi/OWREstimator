@@ -75,11 +75,20 @@ def leaderboards_from_payload(categories: list[dict[str, Any]]) -> list[Leaderbo
 
 def world_record_from_payload(leaderboard: dict[str, Any]) -> Optional[WorldRecord]:
     """TASes are timed in real time, so runs timed only in game are ignored."""
-    times = [entry["run"]["times"]["realtime_t"] for entry in leaderboard["runs"]]
-    real_times = [time for time in times if time > 0]
-    if not real_times:
+    runs = [entry["run"] for entry in leaderboard["runs"]]
+    real_time_runs = sorted(
+        (run for run in runs if run["times"]["realtime_t"] > 0),
+        key=lambda run: run["times"]["realtime_t"],
+    )
+    if not real_time_runs:
         return None
-    return WorldRecord(time=min(real_times), nb_of_runs=len(real_times))
+    run_times = [run["times"]["realtime_t"] for run in real_time_runs]
+    return WorldRecord(
+        time=run_times[0],
+        nb_of_runs=len(run_times),
+        run_times=run_times,
+        run_dates=[run["date"] for run in real_time_runs],
+    )
 
 
 def _category_leaderboards(category: dict[str, Any]) -> list[Leaderboard]:

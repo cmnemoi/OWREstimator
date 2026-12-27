@@ -54,18 +54,23 @@ def test_levels_and_plain_filters_do_not_split_leaderboards() -> None:
     ]
 
 
-def test_world_record_is_the_fastest_real_time_run() -> None:
+def test_world_record_comes_with_every_real_time_run() -> None:
     runs = [
-        {"run": {"times": {"realtime_t": 0}}},
-        {"run": {"times": {"realtime_t": 97.3}}},
-        {"run": {"times": {"realtime_t": 105.6}}},
+        {"run": {"times": {"realtime_t": 0}, "date": "2020-01-01"}},
+        {"run": {"times": {"realtime_t": 105.6}, "date": None}},
+        {"run": {"times": {"realtime_t": 97.3}, "date": "2026-05-01"}},
     ]
 
-    assert world_record_from_payload({"runs": runs}) == WorldRecord(97.3, 2)
+    assert world_record_from_payload({"runs": runs}) == WorldRecord(
+        time=97.3,
+        nb_of_runs=2,
+        run_times=[97.3, 105.6],
+        run_dates=["2026-05-01", None],
+    )
 
 
 def test_leaderboard_without_real_time_has_no_world_record() -> None:
-    runs = [{"run": {"times": {"realtime_t": 0}}}]
+    runs = [{"run": {"times": {"realtime_t": 0}, "date": None}}]
 
     assert world_record_from_payload({"runs": runs}) is None
 

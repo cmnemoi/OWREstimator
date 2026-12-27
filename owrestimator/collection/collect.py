@@ -22,6 +22,8 @@ class Game:
 class WorldRecord:
     time: float
     nb_of_runs: int
+    run_times: list[float]
+    run_dates: list[Optional[str]]
 
 
 @dataclass(frozen=True)
@@ -38,6 +40,8 @@ class TrainingExample:
     rejection: Optional[str] = None
     system: Optional[str] = None
     published_on: Optional[str] = None
+    run_times: Optional[list[float]] = None
+    run_dates: Optional[list[Optional[str]]] = None
 
 
 FindGame = Callable[[str, str], Optional[Game]]
@@ -82,4 +86,6 @@ def collect_training_example(
         released_year=game.released_year,
         wr_time=world_record.time,
         nb_of_runs=world_record.nb_of_runs,
+        run_times=world_record.run_times,
+        run_dates=world_record.run_dates,
     )
