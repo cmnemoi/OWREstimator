@@ -31,3 +31,16 @@ def test_game_name_is_read_when_the_title_has_no_goal() -> None:
     }
 
     assert TasPublication.from_payload(payload).game == "Stand by Me"
+
+
+def test_publication_credited_only_to_additional_authors_is_read() -> None:
+    payload = BUBBLE_BOBBLE | {
+        "authors": [],
+        "additionalAuthors": "Tarzan",
+        "goal": None,
+        "title": "NES Bubble Bobble by Tarzan in 27:18.383",
+    }
+
+    publication = TasPublication.from_payload(payload)
+
+    assert (publication.game, publication.goal) == ("Bubble Bobble", "")

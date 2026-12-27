@@ -14,7 +14,7 @@ class TasPublication:
         return cls(
             id=payload["id"],
             game=_game_name(payload),
-            goal=payload["goal"],
+            goal=payload["goal"] or "",
             time=payload["frames"] / payload["systemFrameRate"],
         )
 
@@ -22,5 +22,6 @@ class TasPublication:
 def _game_name(payload: dict[str, Any]) -> str:
     """Titles read `<system> <game> "<goal>" by <authors> in <time>`."""
     title = payload["title"].removeprefix(payload["systemCode"]).strip()
-    title_without_authors = title.rsplit(f" by {payload['authors'][0]}", 1)[0]
+    first_author = [*payload["authors"], payload.get("additionalAuthors")][0]
+    title_without_authors = title.rsplit(f" by {first_author}", 1)[0]
     return title_without_authors.removesuffix(f'"{payload["goal"]}"').strip()
