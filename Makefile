@@ -27,4 +27,10 @@ test:
 train:
 	uv run python owrestimator/training/train.py
 
-.PHONY: all check check-format check-lint install lint test setup-git-hooks
+collect:
+	uv run python -m owrestimator.collection
+
+retrain:
+	uv run python -m owrestimator.training.retrain
+
+.PHONY: all check check-format check-lint collect install lint retrain test train setup-git-hooks

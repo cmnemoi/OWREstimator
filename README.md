@@ -19,6 +19,16 @@ An app allowing you to predict the best possible time for a game speedrun.
  * `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
  * `streamlit run owrestimator/app/main.py`
 
+# Retraining
+The deployed model (`bin/time_prediction.joblib`) was trained on 2021 data and is outdated: speedrun.com leaderboards are now split into subcategories, which it mixes, and its age features drift every year.
+
+A new pipeline, organised after [Made With ML](https://madewithml.com/), replaces it. It is not plugged into the app yet.
+
+ * `make collect` compares each current TAS with the real-time record of its own subcategory and appends the result to `data/collected_tas.jsonl`. It can be interrupted and resumed. TASes whose subcategory is unknown or ambiguous are logged with the reason and left out of training.
+ * `make retrain` validates the data, cross-validates the model on games it never saw, and compares it with a baseline (the median improvement over the record). If the model beats the baseline, it writes `models/model.joblib` and `models/report.json`.
+
+`make collect` sends thousands of requests to speedrun.com and TASVideos: check their terms and robots.txt before running it.
+
 # Code and ressources used
 **Python version 3.10**
  
