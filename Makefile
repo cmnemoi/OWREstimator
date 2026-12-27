@@ -30,7 +30,10 @@ train:
 collect:
 	uv run python -m owrestimator.collection
 
+pipeline:
+	uv run python -m owrestimator.pipeline
+
 retrain:
 	uv run python -m owrestimator.training.retrain
 
-.PHONY: all check check-format check-lint collect install lint retrain test train setup-git-hooks
+.PHONY: all check check-format check-lint collect install lint pipeline retrain test train setup-git-hooks

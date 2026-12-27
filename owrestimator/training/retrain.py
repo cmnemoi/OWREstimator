@@ -19,6 +19,20 @@ from owrestimator.training.evaluation import (
 )
 from owrestimator.training.model import build_median_baseline, build_model
 
+MODEL_FILE = "model.joblib"
+REPORT_FILE = "report.json"
+TRAINING_SET_FILE = "training_set.csv"
+TRAINING_SET_COLUMNS = [
+    "publication_id",
+    "game",
+    "category",
+    "subcategory",
+    "wr_time",
+    "released_year",
+    "nb_of_runs",
+    "tas_time",
+]
+
 logger = logging.getLogger(__name__)
 
 
@@ -49,8 +63,12 @@ def retrain(collected_path: Path, output_directory: Path) -> None:
             for label, metrics in measure_by_popularity(dataset, predictions).items()
         },
     }
-    (output_directory / "report.json").write_text(json.dumps(report, indent=2) + "\n")
-    dump(build_model().fit(dataset, tas_times), output_directory / "model.joblib")
+    (output_directory / REPORT_FILE).write_text(json.dumps(report, indent=2) + "\n")
+    dump(build_model().fit(dataset, tas_times), output_directory / MODEL_FILE)
+    # The reference that monitoring compares new TASes with.
+    dataset[TRAINING_SET_COLUMNS].assign(prediction=predictions).to_csv(
+        output_directory / TRAINING_SET_FILE, index=False
+    )
 
 
 def _describe(collected_path: Path, dataset: pd.DataFrame) -> dict[str, Any]:
