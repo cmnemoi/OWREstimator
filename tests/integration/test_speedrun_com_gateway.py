@@ -9,8 +9,8 @@ def test_get_game_categories():
         "Any% Warpless",
         "Any% Warps",
         "Fresh File",
-        "0-5BC",
-        "5BC",
+        "0-5 BC",
+        "5 BC",
     ]
 
 
@@ -21,4 +21,6 @@ def test_get_game_category_world_record():
     assert isinstance(category_world_record.time, float)
     assert isinstance(category_world_record.age, int)
     assert isinstance(category_world_record.nb_of_runs, int)
-    assert category_world_record.weblink.startswith("http://www.speedrun.com/deadcells")
+    assert category_world_record.weblink.startswith(
+        "https://www.speedrun.com/deadcells"
+    )
