@@ -2,7 +2,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-AUTHORS_AND_TIME = re.compile(r"^(.*) by .+? in [\d:.]+$")
+AUTHORS_AND_TIME = re.compile(r"^(.*) by .+? in [\d:;.]+( \((IGT|RTA)\))?$")
 SCORE = re.compile(r"\s*\([\d,.]+\)$")
 PAL_FRAME_RATE = 50
 REGION = re.compile(r"\s*\((USA|Europe|Japan|World)[^)]*\)$")
@@ -32,7 +32,10 @@ class TasPublication:
 
 
 def _game_name(payload: dict[str, Any]) -> str:
-    """Titles read `<system> <game> "<goal>" (<score>) by <authors> in <time>`."""
+    """Titles read `<system> <game> "<goal>" (<score>) by <authors> in <time>`.
+
+    `(IGT)` or `(RTA)` follows the times that are not those of the whole movie.
+    """
     title = payload["title"].removeprefix(payload["systemCode"]).strip()
     title = AUTHORS_AND_TIME.sub(r"\1", title)
     name = _without_goal(SCORE.sub("", title), payload["goal"] or "")

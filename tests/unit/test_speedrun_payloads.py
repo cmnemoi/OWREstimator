@@ -1,3 +1,5 @@
+from typing import Any
+
 from owrestimator.collection.collect import WorldRecord
 from owrestimator.collection.leaderboard_matching import Leaderboard
 from owrestimator.collection.speedrun_com import (
@@ -110,12 +112,20 @@ def test_leading_article_is_ignored() -> None:
     )
 
 
+PLATFORMS = {"nes": "Nintendo Entertainment System", "snes": "Super Nintendo"}
+
+
 class SearchedNames:
-    def __init__(self, *known_names: str) -> None:
+    """Search results are paginated, as on speedrun.com."""
+
+    def __init__(self, *known_names: str, platforms: tuple[str, ...] = ()) -> None:
         self._known_names = known_names
+        self._platforms = platforms
         self.searches: list[str] = []
 
-    def get(self, path: str, name: str, embed: str) -> dict:
+    def get(self, path: str, name: str = "", offset: int = 0, **params: Any) -> dict:
+        if path == "platforms":
+            return {"data": [{"id": id, "name": n} for id, n in PLATFORMS.items()]}
         self.searches.append(name)
         return {
             "data": [
@@ -123,12 +133,13 @@ class SearchedNames:
                     "id": known_name,
                     "names": {"international": known_name},
                     "released": 1998,
+                    "platforms": self._platforms,
                     "ruleset": {"default-time": "ingame"},
                     "categories": {"data": []},
                 }
                 for known_name in self._known_names
                 if name in known_name
-            ]
+            ][offset : offset + 20]
         }
 
 
@@ -181,3 +192,57 @@ def test_game_knows_how_its_leaderboards_are_timed() -> None:
     game = SpeedrunCom(SearchedNames("Furi")).find_game("Furi", "PC")
 
     assert game is not None and game.timing == "ingame"
+
+
+def found_name(client: SearchedNames, name: str, system: str) -> str | None:
+    game = SpeedrunCom(client).find_game(name, system)
+    return None if game is None else game.name
+
+
+def test_platform_can_be_part_of_the_name() -> None:
+    names = ["Super Mario 64", "Super Mario 64 DS"]
+
+    assert choose_game_name("Super Mario 64 DS", "DS", names) == "Super Mario 64 DS"
+    assert choose_game_name("Super Mario 64", "N64", names) == "Super Mario 64"
+
+
+def test_game_shared_by_several_platforms_is_chosen() -> None:
+    names = ["Chamber of Secrets (PS1)", "Chamber of Secrets (GCN,Xbox)"]
+
+    assert choose_game_name("Chamber of Secrets", "GC", names) == names[1]
+
+
+def test_versions_of_a_game_share_its_leaderboards() -> None:
+    names = ["Pokémon Gold/Silver", "Pokémon Gold/Silver Category Extensions"]
+
+    assert choose_game_name("Pokémon Gold", "GBC", names) == names[0]
+    assert choose_game_name("Pokémon Silver", "GBC", names) == names[0]
+    assert choose_game_name("Pokémon Crystal", "GBC", names) is None
+
+
+def test_every_page_of_results_is_read_until_the_game_is_found() -> None:
+    batmen = [f"Batman {number}" for number in range(45)]
+    client = SearchedNames(*batmen, "Batman")
+
+    assert found_name(client, "Batman", "NES") == "Batman"
+    assert len(client.searches) == 3
+
+
+def test_game_is_found_without_its_subtitle() -> None:
+    client = SearchedNames("Hagane: The Final Conflict", platforms=("snes",))
+
+    assert found_name(client, "Hagane", "SNES") == "Hagane: The Final Conflict"
+
+
+def test_subtitled_game_of_another_platform_is_refused() -> None:
+    client = SearchedNames("Hagane: The Final Conflict", platforms=("snes",))
+
+    assert found_name(client, "Hagane", "NES") is None
+
+
+def test_name_that_several_subtitled_games_share_is_refused() -> None:
+    client = SearchedNames(
+        "Batman: The Video Game", "Batman: Return of the Joker", platforms=("nes",)
+    )
+
+    assert found_name(client, "Batman", "NES") is None

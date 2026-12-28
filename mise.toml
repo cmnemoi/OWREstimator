@@ -30,7 +30,7 @@ description = "Install the git hooks, once per clone: format on commit, mise run
 run = "git config core.hooksPath hooks"
 
 [tasks.collect]
-description = "Collect the new TASes and their world records, politely, so for hours: mise run collect [--limit 10] [--refresh] [--contact <url or email>]"
+description = "Collect the new TASes and their world records, politely, so for hours: mise run collect [--limit 10] [--refresh] [--retry-rejected] [--contact <url or email>]"
 run = "uv run python -m owrestimator.collection"
 
 [tasks.retrain]

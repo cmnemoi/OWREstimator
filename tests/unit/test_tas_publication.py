@@ -78,6 +78,16 @@ def test_region_is_not_part_of_the_game_name() -> None:
             "Cobra Command",
         ),
         (
+            "PSX Umihara Kawase Shun by Samsara in 45.35 (IGT)",
+            "baseline",
+            "Umihara Kawase Shun",
+        ),
+        (
+            'PSX Metal Gear Solid "all bosses" by Tarzan in 1:02;20 (RTA)',
+            "all bosses",
+            "Metal Gear Solid",
+        ),
+        (
             'SMS Zool: Ninja of the "Nth" Dimension by Tarzan in 1:00',
             "baseline",
             'Zool: Ninja of the "Nth" Dimension',

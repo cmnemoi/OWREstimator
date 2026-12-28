@@ -1,10 +1,16 @@
 import re
+from collections.abc import Iterator
+from functools import cached_property
 from itertools import product
 from typing import Any
 
 from owrestimator.collection.collect import Game, WorldRecord
 from owrestimator.collection.leaderboard_matching import Leaderboard
-from owrestimator.collection.platforms import named_platforms, without_platforms
+from owrestimator.collection.platforms import (
+    named_platforms,
+    platform_of,
+    without_platforms,
+)
 from owrestimator.collection.polite_client import NotFound, PoliteClient
 
 FULL_GAME_SCOPES = frozenset({"global", "full-game"})
@@ -13,15 +19,22 @@ BASE_URL = "https://www.speedrun.com/api/v1"
 # The documentation allows 100 requests per minute, but 12 per minute were enough
 # to be told to wait 10 minutes in December 2026. 6 per minute were accepted.
 SECONDS_BETWEEN_REQUESTS = 10
+PAGE_SIZE = 20
+MAX_PAGES = 5
+PLATFORMS_PAGE_SIZE = 200
+# The first and the last words of `Gold/Silver`.
+VERSIONS = re.compile(r"([^\s/]+)(?:/[^\s/]+)*/([^\s/]+)")
 
 
 class SpeedrunCom:
     def __init__(self, client: PoliteClient) -> None:
         self._client = client
 
-    def search_games(self, name: str) -> list[Game]:
+    def search_games(self, name: str, page: int = 0) -> list[Game]:
+        # The first page keeps the address it has in the cache.
+        offset = {"offset": page * PAGE_SIZE} if page else {}
         payload = self._client.get(
-            "games", name=_without_article(name), embed="categories.variables"
+            "games", name=_without_article(name), embed="categories.variables", **offset
         )
         return [
             Game(
@@ -30,17 +43,61 @@ class SpeedrunCom:
                 released_year=game["released"],
                 leaderboards=leaderboards_from_payload(game["categories"]["data"]),
                 timing=game["ruleset"]["default-time"],
+                platform_ids=tuple(game["platforms"]),
             )
             for game in payload["data"]
         ]
 
     def find_game(self, name: str, system: str) -> Game | None:
         for searched_name in dict.fromkeys([name, _simplified(name)]):
-            games = {game.name: game for game in self.search_games(searched_name)}
-            chosen_name = choose_game_name(searched_name, system, list(games))
-            if chosen_name is not None:
-                return games[chosen_name]
+            games: dict[str, Game] = {}
+            for page in self._search_pages(searched_name):
+                games |= {game.name: game for game in page}
+                chosen_name = choose_game_name(searched_name, system, list(games))
+                if chosen_name is not None:
+                    return games[chosen_name]
+            subtitled_game = self._find_subtitled_game(
+                searched_name, system, list(games.values())
+            )
+            if subtitled_game is not None:
+                return subtitled_game
         return None
+
+    def _search_pages(self, name: str) -> Iterator[list[Game]]:
+        for page in range(MAX_PAGES):
+            games = self.search_games(name, page)
+            yield games
+            if len(games) < PAGE_SIZE:
+                return
+
+    def _find_subtitled_game(
+        self, name: str, system: str, games: list[Game]
+    ) -> Game | None:
+        """`Hagane` is `Hagane: The Final Conflict`, if no other game could be."""
+        candidates = [
+            game
+            for game in games
+            if ":" in game.name
+            and _normalized(game.name.split(":")[0]) == _normalized(name)
+            and self._runs_on(game, system)
+        ]
+        return candidates[0] if len(candidates) == 1 else None
+
+    def _runs_on(self, game: Game, system: str) -> bool:
+        platforms = {self._platforms.get(id) for id in game.platform_ids}
+        return not platforms.isdisjoint(named_platforms(system))
+
+    @cached_property
+    def _platforms(self) -> dict[str, str | None]:
+        platforms: dict[str, str | None] = {}
+        for page in range(MAX_PAGES):
+            payload = self._client.get(
+                "platforms", max=PLATFORMS_PAGE_SIZE, offset=page * PLATFORMS_PAGE_SIZE
+            )
+            platforms |= {p["id"]: platform_of(p["name"]) for p in payload["data"]}
+            if len(payload["data"]) < PLATFORMS_PAGE_SIZE:
+                break
+        return platforms
 
     def get_world_record(
         self, game_id: str, category_id: str, variables: dict[str, str], timing: str
@@ -62,12 +119,14 @@ def choose_game_name(name: str, system: str, candidates: list[str]) -> str | Non
     same_names = [
         candidate
         for candidate in candidates
-        if _normalized(without_platforms(candidate)) == _normalized(name)
+        if _normalized(name) in _known_names(candidate)
     ]
-    for platforms in (named_platforms(system), frozenset()):
-        for candidate in same_names:
-            if named_platforms(candidate) == platforms:
-                return candidate
+    for candidate in same_names:
+        if named_platforms(system) & named_platforms(candidate):
+            return candidate
+    for candidate in same_names:
+        if not named_platforms(candidate):
+            return candidate
     return None
 
 
@@ -124,6 +183,15 @@ def _category_leaderboards(category: dict[str, Any]) -> list[Leaderboard]:
         )
         for choices in product(*choices_per_variable)
     ]
+
+
+def _known_names(candidate: str) -> set[str]:
+    """`Pokémon Gold/Silver` holds the leaderboards of both versions."""
+    names = [candidate, without_platforms(candidate)]
+    versions = [
+        VERSIONS.sub(version, name) for name in names for version in (r"\1", r"\2")
+    ]
+    return {_normalized(name) for name in names + versions}
 
 
 def _simplified(name: str) -> str:

@@ -46,11 +46,11 @@ def main() -> None:
     today = date.today().isoformat()
     if arguments.refresh:
         _refresh_world_records(log, today, speedruns.get_world_record)
-    collected_ids = log.collected_ids()
+    known_ids = log.accepted_ids() if arguments.retry_rejected else log.collected_ids()
     new_publications = (
         publication
         for publication in tas_videos.current_publications()
-        if publication.id not in collected_ids
+        if publication.id not in known_ids
     )
     for publication in islice(new_publications, arguments.limit):
         example = collect_training_example(
@@ -90,6 +90,11 @@ def _parse_arguments() -> argparse.Namespace:
         "--refresh",
         action="store_true",
         help="also update the world records collected more than a week ago",
+    )
+    parser.add_argument(
+        "--retry-rejected",
+        action="store_true",
+        help="try again to find the leaderboard of the rejected TASes",
     )
     parser.add_argument(
         "--contact", help="URL or email sent to the sites so that they can reach you"

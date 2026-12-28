@@ -19,6 +19,7 @@ class Game:
     released_year: int
     leaderboards: list[Leaderboard]
     timing: str = REAL_TIME
+    platform_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

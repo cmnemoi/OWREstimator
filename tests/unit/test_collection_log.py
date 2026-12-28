@@ -41,3 +41,11 @@ def test_compaction_forgets_old_versions(tmp_path: Path) -> None:
 
     assert log.examples() == examples
     assert len(path.read_text().splitlines()) == 1
+
+
+def test_rejected_publications_can_be_collected_again(tmp_path: Path) -> None:
+    log = CollectionLog(tmp_path / "collected.jsonl")
+    log.append(TrainingExample(64, "Bubble Bobble", "", 10.0, wr_time=20.0))
+    log.append(TrainingExample(65, "Contra", "", 10.0, rejection="unknown_game"))
+
+    assert log.accepted_ids() == {64}

@@ -43,9 +43,19 @@ mise run collect --refresh --contact https://github.com/you/your-fork
 
 This also reads again the records collected at least a week ago. With the whole file to refresh, expect 4 to 5 hours.
 
+## Retry the rejected TASes
+
+Do this after an improvement in the way games or leaderboards are found:
+
+```sh
+mise run collect --retry-rejected --contact https://github.com/you/your-fork
+```
+
+It keeps the accepted TASes as they are.
+
 ## Collect everything again
 
-Do this after a change in the way TASes are matched with leaderboards. Move the file away first:
+Do this when the accepted TASes may be wrong too. Move the file away first:
 
 ```sh
 mv data/collected_tas.jsonl ~/collected_tas.backup.jsonl

@@ -13,7 +13,7 @@ ALIASES = {
     "n64": ["n64", "nintendo 64"],
     "gc": ["gc", "gcn", "gamecube", "nintendo gamecube"],
     "wii": ["wii"],
-    "gb": ["gb", "game boy"],
+    "gb": ["gb", "game boy", "sgb", "super game boy"],
     "gbc": ["gbc", "game boy color"],
     "gba": ["gba", "game boy advance"],
     "ds": ["ds", "nds", "nintendo ds"],
@@ -31,6 +31,7 @@ ALIASES = {
     "saturn": ["saturn", "sega saturn"],
     "psx": ["psx", "ps1", "playstation"],
     "ps2": ["ps2", "playstation 2"],
+    "xbox": ["xbox"],
     "pce": ["pce", "pc engine", "turbografx-16", "tg16"],
     "arcade": ["arcade"],
     "dos": ["dos", "ms-dos", "pc"],
@@ -55,6 +56,11 @@ def named_platforms(text: str) -> frozenset[str]:
     return frozenset(
         PLATFORM_BY_ALIAS[alias.lower()] for alias in ANY_ALIAS.findall(text)
     )
+
+
+def platform_of(name: str) -> str | None:
+    """The platform with exactly this name: `PlayStation 3` is not a `PlayStation`."""
+    return PLATFORM_BY_ALIAS.get(name.lower())
 
 
 def without_platforms(text: str) -> str:

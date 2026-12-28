@@ -1,6 +1,10 @@
 import pytest
 
-from owrestimator.collection.platforms import named_platforms, without_platforms
+from owrestimator.collection.platforms import (
+    named_platforms,
+    platform_of,
+    without_platforms,
+)
 
 
 @pytest.mark.parametrize(
@@ -17,6 +21,7 @@ from owrestimator.collection.platforms import named_platforms, without_platforms
         ("PC", "DOS"),
         ("SFC", "SNES"),
         ("Commodore 64", "C64"),
+        ("Bubble Bobble (GB)", "SGB"),
     ],
 )
 def test_platform_is_recognized_whatever_its_name(text: str, system: str) -> None:
@@ -29,3 +34,8 @@ def test_text_without_platform() -> None:
 
 def test_platforms_can_be_removed_from_a_text() -> None:
     assert without_platforms("Easy No% Genesis").strip() == "Easy No%"
+
+
+def test_later_consoles_are_not_the_first_one() -> None:
+    assert platform_of("PlayStation") == "psx"
+    assert platform_of("PlayStation 3") is None

@@ -42,7 +42,7 @@ The baseline is the median improvement applied to every record. A model that can
 
 `mise run experiments` compares the deployed gradient boosting with deeper trees, a random forest, a linear model and others. The best ones tie with it, and none wins on both errors. On leaderboards of 20 runs or more, the median error is 5%; with 3 runs or fewer, it is 16%. A leaderboard with three runs says little about its game, whatever the algorithm.
 
-More data is a better lead. More than 1500 TASes are left out because the script did not find their game on speedrun.com. Some of them are there under another name.
+More data would help more, but there is little left to find. More than 1500 TASes are left out because the script did not find their game on speedrun.com. I checked 30 of them at random: 28 are fan-made hacks, browser games or games I could not find there, and the other two have no matching category.
 
 ## The range
 

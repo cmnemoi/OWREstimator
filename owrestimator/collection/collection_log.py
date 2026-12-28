@@ -26,6 +26,9 @@ class CollectionLog:
     def collected_ids(self) -> set[int]:
         return {example.publication_id for example in self.examples()}
 
+    def accepted_ids(self) -> set[int]:
+        return {e.publication_id for e in self.examples() if e.rejection is None}
+
     def compact(self) -> None:
         """Forget old versions, without ever leaving a half-written file."""
         compacted_path = self._path.with_suffix(".tmp")
