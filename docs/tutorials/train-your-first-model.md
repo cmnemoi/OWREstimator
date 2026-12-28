@@ -7,8 +7,8 @@ You will run the app, train its model, then add a model of your own and compare 
 Install [mise](https://mise.jdx.dev/getting-started.html), then:
 
 ```sh
-git clone https://github.com/cmnemoi/OWREstimator.git
-cd OWREstimator
+git clone https://github.com/cmnemoi/TAS-Predictor.git
+cd TAS-Predictor
 mise install
 mise run app
 ```

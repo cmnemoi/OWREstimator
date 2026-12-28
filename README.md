@@ -1,6 +1,6 @@
 # TAS Predictor
 
-[![Continuous Integration](https://github.com/cmnemoi/OWREstimator/actions/workflows/ci.yaml/badge.svg)](https://github.com/cmnemoi/OWREstimator/actions/workflows/ci.yaml)
+[![Continuous Integration](https://github.com/cmnemoi/TAS-Predictor/actions/workflows/ci.yaml/badge.svg)](https://github.com/cmnemoi/TAS-Predictor/actions/workflows/ci.yaml)
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://taspredictor.streamlit.app/)
 
 How fast can a speedrun get? Pick a game and a category from [speedrun.com](https://www.speedrun.com), and this app estimates the best possible time.
