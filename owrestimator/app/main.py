@@ -16,8 +16,12 @@ ONE_HOUR_IN_SECONDS = 3600
 
 
 @st.cache_resource
-def get_speedrun_com() -> SpeedrunCom:
-    """Shared by every visitor, so that they respect the rate limit together."""
+def get_speedrun_com(code_version: int) -> SpeedrunCom:
+    """Shared by every visitor, so that they respect the rate limit together.
+
+    Streamlit reloads the code of an updated app but keeps its cache, which would
+    then mix objects of both versions.
+    """
     return SpeedrunCom(
         PoliteClient(
             BASE_URL,
@@ -31,7 +35,7 @@ def get_speedrun_com() -> SpeedrunCom:
 
 
 def show_predictor() -> None:
-    speedrun_com = get_speedrun_com()
+    speedrun_com = get_speedrun_com(code_version=id(SpeedrunCom))
     name = st.text_input("Type a game:")
     if not name:
         return
