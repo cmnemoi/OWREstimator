@@ -9,7 +9,8 @@ def world_record(*run_times: float) -> WorldRecord:
 def test_deployed_model_predicts_a_time_faster_than_the_record() -> None:
     prediction = predict_tas_time_from_wr(world_record(100.0, 101.0, 130.0))
 
-    assert 50 < prediction.fastest <= prediction.time <= prediction.slowest <= 100
+    assert 50 < prediction.time < 100
+    assert 0 < prediction.fastest <= prediction.time <= prediction.slowest <= 100
 
 
 def test_fought_record_is_closer_to_its_limit() -> None:

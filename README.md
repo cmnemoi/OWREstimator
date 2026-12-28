@@ -8,15 +8,15 @@ How fast can a speedrun get? This app predicts the best possible time of any [sp
 It started in 2021 as a student project and was rebuilt in 2026 as a monitored product, organised after [Made With ML](https://madewithml.com/).
 
 # Results
-On 477 TASes published since May 2021, which none of these models had seen:
+On 454 TASes published since May 2021, which none of these models had seen:
 
 | Model | Mean absolute error | Median relative error | Slower than the record |
 |---|---|---|---|
-| 2021 model | 389 s | 13.2% | 9% of predictions |
-| Median improvement (baseline) | 381 s | **9.9%** | never |
-| Current method, trained on TASes older than May 2021 | **297 s** | 10.1% | never |
+| 2021 model | 392 s | 12.8% | 8% of predictions |
+| Median improvement (baseline) | 385 s | **9.8%** | never |
+| Current method, trained on TASes older than May 2021 | **298 s** | **9.8%** | never |
 
-The deployed model learns from 1046 TASes. Cross-validated on games it never saw, it has a mean absolute error of 289 s (baseline: 352 s) and a median relative error of 8.5% (baseline: 10.1%).
+The deployed model learns from 1007 TASes. Cross-validated on games it never saw, it has a mean absolute error of 292 s (baseline: 351 s) and a median relative error of 8.4% (baseline: 9.9%).
 
 Each prediction comes with an interval that should hold the real limit 8 times out of 10: it held 80% of the TASes in cross-validation. It is wide on obscure leaderboards, where the error is about three times larger than on leaderboards of more than 20 runs.
 
