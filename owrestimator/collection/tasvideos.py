@@ -1,4 +1,4 @@
-from typing import Iterator
+from collections.abc import Iterator
 
 from owrestimator.collection.polite_client import PoliteClient
 from owrestimator.collection.tas_publication import TasPublication

@@ -65,5 +65,5 @@ st.write(
 )
 try:
     show_predictor()
-except (ServiceUnavailable, CollectionRefused):
+except ServiceUnavailable, CollectionRefused:
     st.error("speedrun.com is not available right now. Please try again later.")

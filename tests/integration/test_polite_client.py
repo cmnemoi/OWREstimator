@@ -1,9 +1,10 @@
 import json
+from collections.abc import Iterator
 from email.utils import formatdate
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from threading import Thread
-from typing import Any, Iterator
+from typing import Any
 
 import pytest
 

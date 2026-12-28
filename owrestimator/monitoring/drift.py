@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
 
 import pandas as pd
 from scipy.stats import ks_2samp
@@ -21,8 +20,8 @@ class Status(str, Enum):
 class Drift:
     name: str
     status: Status
-    distance: Optional[float] = None
-    p_value: Optional[float] = None
+    distance: float | None = None
+    p_value: float | None = None
 
 
 def measure_drift(name: str, reference: pd.Series, current: pd.Series) -> Drift:

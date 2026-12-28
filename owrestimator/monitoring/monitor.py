@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -15,7 +15,7 @@ class MonitoringReport:
     nb_of_new_tases: int
     nb_of_improved_records: int
     nb_of_beaten_predictions: int
-    performance: Optional[Metrics]
+    performance: Metrics | None
     drifts: list[Drift]
 
     @property

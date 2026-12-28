@@ -13,7 +13,7 @@ from owrestimator.training.evaluation import (
 class RememberGames:
     """Fails if asked about a game already seen during training."""
 
-    def fit(self, dataset: pd.DataFrame, tas_times: pd.Series) -> "RememberGames":
+    def fit(self, dataset: pd.DataFrame, tas_times: pd.Series) -> RememberGames:
         self._games = set(dataset["game"])
         return self
 

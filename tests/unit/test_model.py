@@ -40,7 +40,8 @@ def test_model_learns_that_popular_games_are_more_optimized() -> None:
         )
     )
 
-    assert obscure < 700 < 900 < popular
+    assert obscure < 700
+    assert popular > 900
 
 
 def test_baseline_applies_the_median_improvement_to_every_record() -> None:

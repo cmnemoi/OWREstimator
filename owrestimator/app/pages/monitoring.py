@@ -1,4 +1,5 @@
 import json
+from itertools import pairwise
 from pathlib import Path
 
 import altair as alt
@@ -218,7 +219,7 @@ def _share_per_bin(samples: dict[str, pd.Series], is_logarithmic: bool) -> pd.Da
     edges = spread(values.min(), values.max(), NB_OF_BINS + 1)
     decimals = 2 if values.max() <= 1 else 0
     labels = [
-        f"{low:.{decimals}f}–{high:.{decimals}f}" for low, high in zip(edges, edges[1:])
+        f"{low:.{decimals}f}–{high:.{decimals}f}" for low, high in pairwise(edges)
     ]
     return pd.DataFrame(
         {"Sample": name, "Range": label, "Share": count / len(sample)}

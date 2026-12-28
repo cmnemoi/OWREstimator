@@ -18,7 +18,7 @@ class ImprovementRegressor(BaseEstimator, RegressorMixin):
 
     def fit(
         self, leaderboards: pd.DataFrame, tas_times: pd.Series
-    ) -> "ImprovementRegressor":
+    ) -> ImprovementRegressor:
         shares = tas_times / leaderboards["wr_time"]
         self.share_regressor_ = clone(self.share_regressor)
         self.share_regressor_.fit(leaderboards[FEATURES], shares)

@@ -5,34 +5,34 @@
   },
   "model": {
     "size": 1046,
-    "mean_absolute_error": 280.83982708447076,
-    "median_relative_error": 0.08659046807101142
+    "mean_absolute_error": 288.9134505668164,
+    "median_relative_error": 0.08526796423358782
   },
   "baseline": {
     "size": 1046,
-    "mean_absolute_error": 352.5803563966915,
-    "median_relative_error": 0.10085752791183328
+    "mean_absolute_error": 352.4616237326389,
+    "median_relative_error": 0.1010979223374744
   },
   "model_by_popularity": {
     "1-3 runs": {
       "size": 344,
-      "mean_absolute_error": 513.6937415027144,
-      "median_relative_error": 0.16200906230818624
+      "mean_absolute_error": 529.5206686322227,
+      "median_relative_error": 0.15729903931876557
     },
     "4-7 runs": {
       "size": 248,
-      "mean_absolute_error": 198.57096633987925,
-      "median_relative_error": 0.09389178116648073
+      "mean_absolute_error": 200.62667484281204,
+      "median_relative_error": 0.08999758037813463
     },
     "8-19 runs": {
       "size": 239,
-      "mean_absolute_error": 145.22247459222174,
-      "median_relative_error": 0.07052103287259001
+      "mean_absolute_error": 150.3764576663233,
+      "median_relative_error": 0.07040446863513776
     },
     "20+ runs": {
       "size": 215,
-      "mean_absolute_error": 153.92577197019392,
-      "median_relative_error": 0.0480230558886056
+      "mean_absolute_error": 159.78125832621708,
+      "median_relative_error": 0.04773834944515163
     }
   }
 }

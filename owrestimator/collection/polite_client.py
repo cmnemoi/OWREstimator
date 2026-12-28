@@ -3,10 +3,11 @@ import json
 import logging
 import random
 import time
-from datetime import datetime, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 
 import requests
 
@@ -83,7 +84,7 @@ class PoliteClient:
             self._postpone_next_request(url, attempt, response)
         raise ServiceUnavailable(f"{url} failed {MAX_ATTEMPTS} times")
 
-    def _send(self, url: str) -> Optional[requests.Response]:
+    def _send(self, url: str) -> requests.Response | None:
         wait = max(0.0, self._next_request_at - self._clock())
         if wait > self._max_wait:
             raise ServiceUnavailable(f"{url} must wait {wait:.0f} s")
@@ -97,7 +98,7 @@ class PoliteClient:
             self._next_request_at = self._clock() + self._seconds_between_requests
 
     def _postpone_next_request(
-        self, url: str, attempt: int, response: Optional[requests.Response]
+        self, url: str, attempt: int, response: requests.Response | None
     ) -> None:
         status = "no response" if response is None else response.status_code
         if status in TOO_FAST:
@@ -139,13 +140,13 @@ def _full_jitter_backoff(attempt: int) -> float:
     )
 
 
-def _retry_after(response: Optional[requests.Response]) -> float:
+def _retry_after(response: requests.Response | None) -> float:
     """The header holds either a number of seconds or an HTTP date."""
     value = "" if response is None else response.headers.get("Retry-After", "")
     if value.isdigit():
         return float(value)
     try:
         date = parsedate_to_datetime(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return 0.0
-    return max(0.0, (date - datetime.now(timezone.utc)).total_seconds())
+    return max(0.0, (date - datetime.now(UTC)).total_seconds())

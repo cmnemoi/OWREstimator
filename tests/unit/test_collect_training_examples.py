@@ -1,5 +1,3 @@
-from typing import Optional
-
 from owrestimator.collection.collect import (
     Game,
     TrainingExample,
@@ -30,8 +28,8 @@ WARPLESS_RECORD = WorldRecord(
 
 def collect(
     goal: str = "warpless",
-    game: Optional[Game] = BUBBLE_BOBBLE,
-    world_record: Optional[WorldRecord] = WARPLESS_RECORD,
+    game: Game | None = BUBBLE_BOBBLE,
+    world_record: WorldRecord | None = WARPLESS_RECORD,
 ) -> TrainingExample:
     return collect_training_example(
         TasPublication(64, "Bubble Bobble", goal, "NES", 1638.4, "2004-04-19"),

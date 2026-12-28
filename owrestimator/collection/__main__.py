@@ -4,7 +4,6 @@ from collections import Counter
 from datetime import date, timedelta
 from itertools import islice
 from pathlib import Path
-from typing import Optional
 
 from owrestimator.collection import speedrun_com, tasvideos
 from owrestimator.collection.collect import (
@@ -98,7 +97,7 @@ def _parse_arguments() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _user_agent(contact: Optional[str]) -> str:
+def _user_agent(contact: str | None) -> str:
     return "OWREstimator-scraper" + (f" (+{contact})" if contact else "")
 
 

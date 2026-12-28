@@ -1,11 +1,11 @@
 import re
 from itertools import product
-from typing import Any, Optional
+from typing import Any
 
 from owrestimator.collection.collect import Game, WorldRecord
 from owrestimator.collection.leaderboard_matching import Leaderboard
-from owrestimator.collection.polite_client import NotFound, PoliteClient
 from owrestimator.collection.platforms import named_platforms, without_platforms
+from owrestimator.collection.polite_client import NotFound, PoliteClient
 
 FULL_GAME_SCOPES = frozenset({"global", "full-game"})
 
@@ -33,7 +33,7 @@ class SpeedrunCom:
             for game in payload["data"]
         ]
 
-    def find_game(self, name: str, system: str) -> Optional[Game]:
+    def find_game(self, name: str, system: str) -> Game | None:
         for searched_name in dict.fromkeys([name, _simplified(name)]):
             games = {game.name: game for game in self.search_games(searched_name)}
             chosen_name = choose_game_name(searched_name, system, list(games))
@@ -43,7 +43,7 @@ class SpeedrunCom:
 
     def get_world_record(
         self, game_id: str, category_id: str, variables: dict[str, str]
-    ) -> Optional[WorldRecord]:
+    ) -> WorldRecord | None:
         filters = {f"var-{id}": value for id, value in variables.items()}
         try:
             payload = self._client.get(
@@ -56,7 +56,7 @@ class SpeedrunCom:
         return world_record_from_payload(payload["data"])
 
 
-def choose_game_name(name: str, system: str, candidates: list[str]) -> Optional[str]:
+def choose_game_name(name: str, system: str, candidates: list[str]) -> str | None:
     """Prefer the game of the TAS platform, as in `Bubble Bobble (NES)`."""
     same_names = [
         candidate
@@ -79,7 +79,7 @@ def leaderboards_from_payload(categories: list[dict[str, Any]]) -> list[Leaderbo
     ]
 
 
-def world_record_from_payload(leaderboard: dict[str, Any]) -> Optional[WorldRecord]:
+def world_record_from_payload(leaderboard: dict[str, Any]) -> WorldRecord | None:
     """TASes are timed in real time, so runs timed only in game are ignored."""
     runs = [entry["run"] for entry in leaderboard["runs"]]
     real_time_runs = sorted(

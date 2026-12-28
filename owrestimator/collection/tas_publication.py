@@ -19,7 +19,7 @@ class TasPublication:
     is_pal: bool = False
 
     @classmethod
-    def from_payload(cls, payload: dict[str, Any]) -> "TasPublication":
+    def from_payload(cls, payload: dict[str, Any]) -> TasPublication:
         return cls(
             id=payload["id"],
             game=_game_name(payload),

@@ -1,5 +1,5 @@
+from collections.abc import Callable
 from dataclasses import dataclass, replace
-from typing import Callable, Optional
 
 from owrestimator.collection.leaderboard_matching import (
     AmbiguousGoal,
@@ -23,7 +23,7 @@ class WorldRecord:
     time: float
     nb_of_runs: int
     run_times: list[float]
-    run_dates: list[Optional[str]]
+    run_dates: list[str | None]
     weblink: str
 
 
@@ -33,24 +33,24 @@ class TrainingExample:
     game: str
     goal: str
     tas_time: float
-    category: Optional[str] = None
-    subcategory: Optional[str] = None
-    released_year: Optional[int] = None
-    wr_time: Optional[float] = None
-    nb_of_runs: Optional[int] = None
-    rejection: Optional[str] = None
-    system: Optional[str] = None
-    published_on: Optional[str] = None
-    run_times: Optional[list[float]] = None
-    run_dates: Optional[list[Optional[str]]] = None
-    game_id: Optional[str] = None
-    category_id: Optional[str] = None
-    variables: Optional[dict[str, str]] = None
-    collected_on: Optional[str] = None
+    category: str | None = None
+    subcategory: str | None = None
+    released_year: int | None = None
+    wr_time: float | None = None
+    nb_of_runs: int | None = None
+    rejection: str | None = None
+    system: str | None = None
+    published_on: str | None = None
+    run_times: list[float] | None = None
+    run_dates: list[str | None] | None = None
+    game_id: str | None = None
+    category_id: str | None = None
+    variables: dict[str, str] | None = None
+    collected_on: str | None = None
 
 
-FindGame = Callable[[str, str], Optional[Game]]
-GetWorldRecord = Callable[[str, str, dict[str, str]], Optional[WorldRecord]]
+FindGame = Callable[[str, str], Game | None]
+GetWorldRecord = Callable[[str, str, dict[str, str]], WorldRecord | None]
 
 
 def collect_training_example(

@@ -1,7 +1,6 @@
 import argparse
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Optional
 
 import pandas as pd
 
@@ -27,7 +26,7 @@ class BacktestResult:
 
 
 def runs_as_of(
-    run_times: list[float], run_dates: list[Optional[str]], day: str
+    run_times: list[float], run_dates: list[str | None], day: str
 ) -> list[float]:
     """The times of the leaderboard that day, as far as we know.
 
@@ -41,7 +40,7 @@ def runs_as_of(
     )
 
 
-def backtest(examples: list[TrainingExample], as_of: str) -> Optional[BacktestResult]:
+def backtest(examples: list[TrainingExample], as_of: str) -> BacktestResult | None:
     """Predict limits as we would have that day, then see what happened since."""
     past = _leaderboards_as_of(examples, as_of)
     if len(past) < MIN_EXAMPLES:

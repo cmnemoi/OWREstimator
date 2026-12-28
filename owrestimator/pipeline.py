@@ -5,7 +5,6 @@ from dataclasses import asdict
 from datetime import date
 from enum import Enum
 from pathlib import Path
-from typing import Optional
 
 import pandas as pd
 from joblib import load
@@ -111,7 +110,7 @@ def _append_to_history(
 def _summarize(
     report: MonitoringReport,
     retraining: Retraining,
-    new_model_performance: Optional[Metrics],
+    new_model_performance: Metrics | None,
 ) -> str:
     decision = {
         Retraining.NOT_NEEDED: (
@@ -124,8 +123,10 @@ def _summarize(
         f"**{decision}**",
         "",
         f"- New TASes since the last training: {report.nb_of_new_tases}",
-        f"- Improved world records: {report.nb_of_improved_records}, "
-        f"of which {report.nb_of_beaten_predictions} beat the predicted limit",
+        (
+            f"- Improved world records: {report.nb_of_improved_records}, "
+            f"of which {report.nb_of_beaten_predictions} beat the predicted limit"
+        ),
         f"- Drifts: {_summarize_drifts(report)}",
         "",
     ]

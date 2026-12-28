@@ -1,5 +1,3 @@
-from typing import Optional
-
 import pytest
 
 from owrestimator.app.back import TASPrediction, format_time, predict_tas_time
@@ -14,12 +12,12 @@ RECORDS = {
 }
 
 
-def predict(leaderboard: Leaderboard) -> Optional[TASPrediction]:
+def predict(leaderboard: Leaderboard) -> TASPrediction | None:
     return predict_tas_time(
         DEAD_CELLS,
         leaderboard,
-        get_world_record=lambda game_id, category_id, variables: (
-            RECORDS.get(variables["seed"])
+        get_world_record=lambda game_id, category_id, variables: RECORDS.get(
+            variables["seed"]
         ),
         predict_tas_time_from_wr=lambda world_record: world_record.time - 7.303,
     )

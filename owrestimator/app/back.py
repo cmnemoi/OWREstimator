@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Optional
 
 from owrestimator.app.ml import PredictFunction, predict_tas_time_from_wr
 from owrestimator.collection.collect import Game, GetWorldRecord
@@ -18,7 +17,7 @@ def predict_tas_time(
     leaderboard: Leaderboard,
     get_world_record: GetWorldRecord,
     predict_tas_time_from_wr: PredictFunction = predict_tas_time_from_wr,
-) -> Optional[TASPrediction]:
+) -> TASPrediction | None:
     world_record = get_world_record(
         game.id, leaderboard.category_id, leaderboard.variables
     )
