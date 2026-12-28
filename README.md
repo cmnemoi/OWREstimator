@@ -24,7 +24,7 @@ What it does not do well: leaderboards of 1 to 3 runs, with a median relative er
  * **Label**: the time of the current TAS, compared with the record of its own subcategory. TASes slower than the record are left out, since they are not a limit, and so are those ending the game with a glitch that runners may ban.
  * **Target**: the share of the record that the TAS takes, bounded so that a prediction is never slower than the record.
  * **Features**: the time of the record, the number of runs, and the gap between the two best runs. Release year, platform, age of the record and recent activity were tried and brought no clear gain.
- * **Limit of the data**: only games with a TAS are learned from, and about one TAS out of four ends up in the training set. Most others have no leaderboard with the same rules.
+ * **Limit of the data**: only games with a TAS are learned from, and about one TAS out of five ends up in the training set. Most others have no leaderboard with the same rules.
 
 # Run it
 ```bash
