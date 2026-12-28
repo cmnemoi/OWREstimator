@@ -8,7 +8,11 @@ import pandas as pd
 from owrestimator.collection.collect import TrainingExample
 from owrestimator.collection.collection_log import CollectionLog
 from owrestimator.monitoring.drift import MIN_EXAMPLES
-from owrestimator.training.dataset import build_leaderboards, keep_best_possible_times
+from owrestimator.training.dataset import (
+    build_leaderboards,
+    keep_best_possible_times,
+    runner_up_gap,
+)
 from owrestimator.training.evaluation import cross_validated_predictions, measure
 from owrestimator.training.model import build_model
 
@@ -22,20 +26,19 @@ class BacktestResult:
     median_relative_error: float
 
 
-def record_as_of(
+def runs_as_of(
     run_times: list[float], run_dates: list[Optional[str]], day: str
-) -> Optional[tuple[float, int]]:
-    """The record of that day and its number of runs, as far as we know.
+) -> list[float]:
+    """The times of the leaderboard that day, as far as we know.
 
     A leaderboard only keeps the best run of each player, so a record later
     beaten by its own holder is missing.
     """
-    past_times = [
+    return sorted(
         time
         for time, date in zip(run_times, run_dates)
         if date is not None and date <= day
-    ]
-    return (min(past_times), len(past_times)) if past_times else None
+    )
 
 
 def backtest(examples: list[TrainingExample], as_of: str) -> Optional[BacktestResult]:
@@ -67,17 +70,17 @@ def _leaderboards_as_of(examples: list[TrainingExample], day: str) -> pd.DataFra
     if not published:
         return pd.DataFrame()
     leaderboards = build_leaderboards(published)
-    records = [
-        record_as_of(times, dates, day)
+    past_runs = [
+        runs_as_of(times, dates, day)
         for times, dates in zip(leaderboards["run_times"], leaderboards["run_dates"])
     ]
-    return keep_best_possible_times(
-        leaderboards.assign(
-            wr_time_now=leaderboards["wr_time"],
-            wr_time=[record[0] if record else None for record in records],
-            nb_of_runs=[record[1] if record else None for record in records],
-        ).dropna(subset=["wr_time"])
+    past = leaderboards.assign(
+        wr_time_now=leaderboards["wr_time"],
+        wr_time=[runs[0] if runs else None for runs in past_runs],
+        nb_of_runs=[len(runs) for runs in past_runs],
+        runner_up_gap=[runner_up_gap(runs) for runs in past_runs],
     )
+    return keep_best_possible_times(past.dropna(subset=["wr_time"]))
 
 
 def main() -> None:

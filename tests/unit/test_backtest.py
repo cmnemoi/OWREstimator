@@ -1,16 +1,16 @@
 import numpy as np
 
 from owrestimator.collection.collect import TrainingExample
-from owrestimator.monitoring.backtest import backtest, record_as_of
+from owrestimator.monitoring.backtest import backtest, runs_as_of
 
 
-def test_past_record_only_counts_the_runs_of_that_time() -> None:
+def test_only_the_runs_of_that_time_are_known() -> None:
     run_times = [90.0, 95.0, 100.0, 110.0]
     run_dates = ["2026-01-01", None, "2023-05-01", "2020-01-01"]
 
-    assert record_as_of(run_times, run_dates, "2024-01-01") == (100.0, 2)
-    assert record_as_of(run_times, run_dates, "2021-01-01") == (110.0, 1)
-    assert record_as_of(run_times, run_dates, "2019-01-01") is None
+    assert runs_as_of(run_times, run_dates, "2024-01-01") == [100.0, 110.0]
+    assert runs_as_of(run_times, run_dates, "2021-01-01") == [110.0]
+    assert runs_as_of(run_times, run_dates, "2019-01-01") == []
 
 
 def history(final_share: float) -> list[TrainingExample]:

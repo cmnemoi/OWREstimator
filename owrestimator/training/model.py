@@ -4,7 +4,7 @@ from sklearn.base import BaseEstimator, RegressorMixin, clone
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import GradientBoostingRegressor
 
-FEATURES = ["wr_time", "released_year", "nb_of_runs"]
+FEATURES = ["wr_time", "nb_of_runs", "runner_up_gap"]
 
 
 class ImprovementRegressor(BaseEstimator, RegressorMixin):

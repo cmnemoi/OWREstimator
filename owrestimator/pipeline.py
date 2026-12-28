@@ -29,7 +29,7 @@ from owrestimator.training.retrain import (
 )
 
 HISTORY_FILE = "monitoring_history.jsonl"
-# Provisional: to be set from the backtest, once real data is collected.
+# About 150 records fell and 100 TASes were published in 2026, so every 6 weeks.
 MIN_CHANGES_TO_RETRAIN = 30
 
 

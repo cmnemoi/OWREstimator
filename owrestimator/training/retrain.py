@@ -28,8 +28,8 @@ TRAINING_SET_COLUMNS = [
     "category",
     "subcategory",
     "wr_time",
-    "released_year",
     "nb_of_runs",
+    "runner_up_gap",
     "tas_time",
 ]
 

@@ -7,7 +7,8 @@ UNRESTRICTED_WORDS = frozenset({"any", "baseline", "warps"})
 BEAT_THE_GAME = re.compile(r"\bbeat the game\b")
 SOLO = re.compile(r"\b(1|one|single)[ -]?players?\b|\b1p\b|\bsolo\b")
 COOP = re.compile(r"\b(2|two)[ -]?players?\b|\b2p\b|\bco-?op\b")
-# Any% allows every glitch, unless the TAS says that it refuses one.
+# No rule names these glitches, so the leaderboard they are played on is Any%,
+# even though its runners may ban them.
 GAME_BREAKING_GLITCH = re.compile(r"(?<!no )\b(game end|warp|save) glitch\b")
 REGION = re.compile(r"\b(ntsc|pal)\b", re.IGNORECASE)
 
@@ -54,6 +55,10 @@ def find_leaderboard(
         if _all_rules(leaderboard) == goal_rules
     ]
     return _only_one(exact_candidates or candidates, goal)
+
+
+def uses_game_breaking_glitch(goal: str) -> bool:
+    return GAME_BREAKING_GLITCH.search(goal.lower()) is not None
 
 
 def _only_one(candidates: list[Leaderboard], goal: str) -> Leaderboard:

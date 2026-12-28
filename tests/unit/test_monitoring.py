@@ -17,7 +17,7 @@ def examples(size: int, first_id: int = 0, nb_of_runs: int = 50) -> pd.DataFrame
             "category": "Any%",
             "subcategory": "",
             "wr_time": wr_times,
-            "released_year": GENERATOR.integers(1985, 2005, size),
+            "runner_up_gap": GENERATOR.uniform(0, 1, size),
             "nb_of_runs": GENERATOR.integers(1, nb_of_runs, size),
             "tas_time": wr_times * GENERATOR.uniform(0.8, 0.9, size),
         }

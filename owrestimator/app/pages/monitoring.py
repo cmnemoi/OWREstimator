@@ -32,7 +32,7 @@ NB_OF_BINS = 8
 
 SIGNALS = {
     "wr_time": ("World record time (s)", "Data drift"),
-    "released_year": ("Release year", "Data drift"),
+    "runner_up_gap": ("Gap to the second run", "Data drift"),
     "nb_of_runs": ("Number of runs", "Data drift"),
     "tas_share": ("TAS / world record", "Target drift"),
     "error": ("Model error", "Concept drift"),

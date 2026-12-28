@@ -1,7 +1,12 @@
 import pytest
 
 from owrestimator.collection.collect import TrainingExample
-from owrestimator.training.dataset import InvalidDataset, build_dataset
+from owrestimator.training.dataset import (
+    NO_RUNNER_UP,
+    InvalidDataset,
+    build_dataset,
+    runner_up_gap,
+)
 
 ACCEPTED = TrainingExample(
     publication_id=64,
@@ -57,3 +62,21 @@ def test_corrupted_values_are_refused(corruption: dict) -> None:
 def test_empty_dataset_is_refused() -> None:
     with pytest.raises(InvalidDataset):
         build_dataset([])
+
+
+@pytest.mark.parametrize("goal", ["game end glitch", "Warp glitch", "save glitch"])
+def test_tas_using_a_glitch_that_runners_may_ban_is_not_a_limit(goal: str) -> None:
+    glitched = with_changes(publication_id=65, goal=goal, tas_time=0.2)
+
+    assert build_dataset([ACCEPTED, glitched])["publication_id"].tolist() == [64]
+
+
+def test_runner_up_gap_is_relative_to_the_record() -> None:
+    assert runner_up_gap([100.0, 110.0, 200.0]) == pytest.approx(0.1)
+    assert runner_up_gap([100.0]) == NO_RUNNER_UP
+
+
+def test_dataset_holds_the_runner_up_gap() -> None:
+    contested = with_changes(run_times=[1800.0, 1980.0])
+
+    assert build_dataset([contested])["runner_up_gap"].tolist() == [pytest.approx(0.1)]

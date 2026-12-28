@@ -12,7 +12,7 @@ def leaderboards(size: int = 200) -> pd.DataFrame:
     return pd.DataFrame(
         {
             "wr_time": generator.uniform(60, 10_000, size),
-            "released_year": generator.integers(1985, 2020, size),
+            "runner_up_gap": generator.uniform(0, 1, size),
             "nb_of_runs": generator.integers(1, 200, size),
         }
     )
@@ -32,7 +32,7 @@ def test_model_learns_that_popular_games_are_more_optimized() -> None:
     is_popular = dataset["nb_of_runs"] > 100
     tas_times = dataset["wr_time"] * np.where(is_popular, 0.95, 0.6)
     model = build_model().fit(dataset, tas_times)
-    leaderboard = {"wr_time": 1000.0, "released_year": 2000}
+    leaderboard = {"wr_time": 1000.0, "runner_up_gap": 0.1}
 
     obscure, popular = model.predict(
         pd.DataFrame(
@@ -45,7 +45,7 @@ def test_model_learns_that_popular_games_are_more_optimized() -> None:
 
 def test_baseline_applies_the_median_improvement_to_every_record() -> None:
     dataset = pd.DataFrame(
-        {"wr_time": [100.0, 100.0, 100.0], "released_year": 2000, "nb_of_runs": 1}
+        {"wr_time": [100.0, 100.0, 100.0], "runner_up_gap": 0.1, "nb_of_runs": 1}
     )
     baseline = build_median_baseline().fit(dataset, pd.Series([50.0, 80.0, 90.0]))
 
