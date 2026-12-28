@@ -20,7 +20,7 @@ The deployed model learns from 1007 TASes. Cross-validated on games it never saw
 
 Each prediction comes with an interval that should hold the real limit 8 times out of 10: it held 80% of the TASes in cross-validation. It is wide on obscure leaderboards, where the error is about three times larger than on leaderboards of more than 20 runs.
 
-Random forests, extremely randomized trees, histogram gradient boosting, linear quantile regression and more features on the leaderboard were compared on repeated cross-validation and on later TASes. None was better on both errors, so the simplest model stays: the limit is the information in a leaderboard, not the algorithm.
+`make experiments` compares the deployed model with other algorithms and features, on 8 repeated cross-validations of the same data. None is better on both errors, so the simplest model stays: the limit is the information in a leaderboard, not the algorithm.
 
 # How it works
  * **Label**: the time of the current TAS, compared with the record of its own subcategory. TASes slower than the record are left out, since they are not a limit, and so are those ending the game with a glitch that runners may ban.
@@ -44,6 +44,12 @@ uv run streamlit run owrestimator/app/main.py
 The collection never hurries the sites: one request at a time, 60 s apart on TASVideos (its `Crawl-delay`) and 10 s apart on speedrun.com. It halves its pace each time a site finds it too fast, backs off exponentially with jitter, obeys `Retry-After`, caches responses for a week, and stops when a site refuses it or stays unavailable. It identifies itself as `OWREstimator-scraper`; add a contact with `uv run python -m owrestimator.collection --contact <url or email>`, and try it first with `--limit 10`.
 
 Both sites restrict AI uses in their robots.txt (speedrun.com: `ai-train=no`). Ask for their agreement before a full collection.
+
+# Experiments
+ * `make experiments` measures every candidate of `owrestimator/experiments/candidates.py` and tracks it with [MLflow](https://mlflow.org/): errors, share of the splits won against the deployed model, parameters, version of the code and hash of the data.
+ * `make experiments-ui` serves the history of the runs on http://localhost:5000/#/experiments/1/runs.
+
+Runs are stored in a local `mlflow.db`. Set `MLFLOW_TRACKING_URI` to share them on a server. MLflow is in its own dependency group, so the app does not install it.
 
 # Monitoring
 World records fall far more often than TASes are published, so `make pipeline` watches both:

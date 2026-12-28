@@ -23,9 +23,13 @@ dev = [
     "pytest-watcher>=0.6.2",
 ]
 test = [
+    { include-group = "experiments" },
     "pytest-cov>=7.1.0",
     "pytest-xdist>=3.9.0",
     "pytest>=9.2.0",
+]
+experiments = [
+    "mlflow>=3.19.0",
 ]
 
 [build-system]

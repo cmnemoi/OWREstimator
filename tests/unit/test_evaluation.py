@@ -64,3 +64,29 @@ def test_a_model_must_improve_every_metric_to_beat_the_baseline() -> None:
     assert beats(Metrics(10, 90.0, 0.09), baseline)
     assert not beats(Metrics(10, 90.0, 0.11), baseline)
     assert not beats(Metrics(10, 110.0, 0.09), baseline)
+
+
+def test_seeds_split_the_games_differently() -> None:
+    dataset = pd.DataFrame(
+        {
+            "game": [f"game {i}" for i in range(50)],
+            "wr_time": 1.0,
+            "tas_time": [float(i) for i in range(50)],
+        }
+    )
+
+    class MeanOfTraining:
+        def fit(self, dataset: pd.DataFrame, tas_times: pd.Series) -> MeanOfTraining:
+            self._mean = tas_times.mean()
+            return self
+
+        def predict(self, dataset: pd.DataFrame) -> list[float]:
+            return [self._mean] * len(dataset)
+
+    first, same, other = (
+        cross_validated_predictions(MeanOfTraining, dataset, seed=seed).tolist()
+        for seed in (1, 1, 2)
+    )
+
+    assert first == same
+    assert first != other

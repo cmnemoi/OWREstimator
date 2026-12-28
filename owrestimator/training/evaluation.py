@@ -19,11 +19,12 @@ class Metrics:
 
 
 def cross_validated_predictions(
-    build_model: Callable[[], Any], dataset: pd.DataFrame
+    build_model: Callable[[], Any], dataset: pd.DataFrame, seed: int | None = None
 ) -> pd.Series:
     """Predict each TAS time with a model that never saw its game."""
     predictions = pd.Series(np.nan, index=dataset.index)
-    folds = GroupKFold(NB_OF_FOLDS).split(dataset, groups=dataset["game"])
+    splitter = GroupKFold(NB_OF_FOLDS, shuffle=seed is not None, random_state=seed)
+    folds = splitter.split(dataset, groups=dataset["game"])
     for training_rows, validation_rows in folds:
         training_data = dataset.iloc[training_rows]
         model = build_model().fit(training_data, training_data["tas_time"])

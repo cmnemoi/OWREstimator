@@ -30,10 +30,16 @@ collect:
 backtest:
 	uv run python -m owrestimator.monitoring.backtest
 
+experiments:
+	uv run --group experiments python -m owrestimator.experiments.compare
+
+experiments-ui:
+	MLFLOW_DISABLE_TELEMETRY=true uv run --group experiments mlflow ui --backend-store-uri sqlite:///mlflow.db
+
 pipeline:
 	uv run python -m owrestimator.pipeline
 
 retrain:
 	uv run python -m owrestimator.training.retrain
 
-.PHONY: all backtest check check-format check-lint collect install lint pipeline retrain test setup-git-hooks
+.PHONY: all backtest check check-format check-lint collect experiments experiments-ui install lint pipeline retrain test setup-git-hooks
