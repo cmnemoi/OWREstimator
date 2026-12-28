@@ -1,0 +1,16 @@
+data/collected_tas.jsonl
+  h_32f94e59e2f995 1-4729
+data/collected_tas_v1.jsonl
+  h_32f94e59e2f995 1-2122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "df1d87c59866d9ba5e272d833880d249ed050c27",
+  "prompts": {},
+  "humans": {
+    "h_32f94e59e2f995": {
+      "author": "Charles-Meldhine Madi Mnemoi <icdk5b4zf@relay.firefox.com>"
+    }
+  }
+}
