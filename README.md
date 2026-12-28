@@ -37,7 +37,7 @@ uv run streamlit run owrestimator/app/main.py
 ```
 
 # Retraining
- * `make collect` compares each current TAS with the real-time record of its own subcategory and appends the result to `data/collected_tas.jsonl`. It can be interrupted and resumed. Rejected TASes are logged with the reason.
+ * `make collect` compares each current TAS with the real-time record of its own subcategory and appends the result to `data/collected_tas.jsonl`. It can be interrupted and resumed. Rejected TASes are logged with the reason. Leaderboards ranked by in-game or loadless time are left out: their best runs often have no real time.
  * `make retrain` validates the data, cross-validates the model, and only saves it in `models/` if it beats the baseline.
  * `make pipeline` chains monitoring and retraining. It is what runs every month.
 

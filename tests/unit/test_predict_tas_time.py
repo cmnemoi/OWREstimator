@@ -7,7 +7,7 @@ from owrestimator.collection.leaderboard_matching import Leaderboard
 
 SEEDED = Leaderboard("warpless", "Any% Warpless", "Seeded", {"seed": "yes"})
 UNSEEDED = Leaderboard("warpless", "Any% Warpless", "Unseeded", {"seed": "no"})
-DEAD_CELLS = Game("dc", "Dead Cells", 2017, [SEEDED, UNSEEDED])
+DEAD_CELLS = Game("dc", "Dead Cells", 2017, [SEEDED, UNSEEDED], timing="ingame")
 RECORDS = {
     "yes": WorldRecord(97.303, 1, [97.303], [None], "https://seeded"),
 }
@@ -17,8 +17,8 @@ def predict(leaderboard: Leaderboard) -> TASPrediction | None:
     return predict_tas_time(
         DEAD_CELLS,
         leaderboard,
-        get_world_record=lambda game_id, category_id, variables: RECORDS.get(
-            variables["seed"]
+        get_world_record=lambda game_id, category_id, variables, timing: (
+            RECORDS.get(variables["seed"]) if timing == "ingame" else None
         ),
         predict_tas_time_from_wr=lambda world_record: BestTime(
             world_record.time - 7.303, fastest=80.0, slowest=95.0

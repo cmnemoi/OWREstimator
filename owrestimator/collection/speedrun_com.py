@@ -29,6 +29,7 @@ class SpeedrunCom:
                 name=game["names"]["international"],
                 released_year=game["released"],
                 leaderboards=leaderboards_from_payload(game["categories"]["data"]),
+                timing=game["ruleset"]["default-time"],
             )
             for game in payload["data"]
         ]
@@ -42,13 +43,13 @@ class SpeedrunCom:
         return None
 
     def get_world_record(
-        self, game_id: str, category_id: str, variables: dict[str, str]
+        self, game_id: str, category_id: str, variables: dict[str, str], timing: str
     ) -> WorldRecord | None:
         filters = {f"var-{id}": value for id, value in variables.items()}
         try:
             payload = self._client.get(
                 f"leaderboards/{game_id}/category/{category_id}",
-                timing="realtime",
+                timing=timing,
                 **filters,
             )
         except NotFound:
@@ -80,21 +81,24 @@ def leaderboards_from_payload(categories: list[dict[str, Any]]) -> list[Leaderbo
 
 
 def world_record_from_payload(leaderboard: dict[str, Any]) -> WorldRecord | None:
-    """TASes are timed in real time, so runs timed only in game are ignored."""
-    runs = [entry["run"] for entry in leaderboard["runs"]]
-    real_time_runs = sorted(
-        (run for run in runs if run["times"]["realtime_t"] > 0),
-        key=lambda run: run["times"]["realtime_t"],
+    time_field = f"{leaderboard['timing']}_t"
+    timed_runs = sorted(
+        (
+            (entry["run"]["times"][time_field], entry["run"])
+            for entry in leaderboard["runs"]
+            if entry["run"]["times"][time_field] > 0
+        ),
+        key=lambda timed_run: timed_run[0],
     )
-    if not real_time_runs:
+    if not timed_runs:
         return None
-    run_times = [run["times"]["realtime_t"] for run in real_time_runs]
+    record_time, record = timed_runs[0]
     return WorldRecord(
-        time=run_times[0],
-        nb_of_runs=len(run_times),
-        run_times=run_times,
-        run_dates=[run["date"] for run in real_time_runs],
-        weblink=real_time_runs[0]["weblink"],
+        time=record_time,
+        nb_of_runs=len(timed_runs),
+        run_times=[time for time, _ in timed_runs],
+        run_dates=[run["date"] for _, run in timed_runs],
+        weblink=record["weblink"],
     )
 
 

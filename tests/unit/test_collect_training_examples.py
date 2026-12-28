@@ -40,7 +40,7 @@ def collect(
         TasPublication(64, "Bubble Bobble", goal, "NES", 1638.4, "2004-04-19"),
         today="2027-01-01",
         find_game=lambda name, system: game,
-        get_world_record=lambda game_id, category_id, variables: (
+        get_world_record=lambda game_id, category_id, variables, timing: (
             world_record if variables == WARPLESS.variables else None
         ),
     )
@@ -75,11 +75,19 @@ def test_rejections_keep_their_reason() -> None:
     assert collect(world_record=None).rejection == "no_run"
 
 
+def test_tas_is_not_compared_with_runs_timed_in_game() -> None:
+    timed_in_game = replace(BUBBLE_BOBBLE, timing="ingame")
+
+    assert collect(game=timed_in_game).rejection == "other_timing"
+
+
 def test_refresh_only_updates_the_record_of_the_same_leaderboard() -> None:
     asked = []
     faster_record = WorldRecord(1700.0, 1, [1700.0], ["2027-01-20"], "https://run")
 
-    def get_world_record(game_id: str, category_id: str, variables: dict[str, str]):
+    def get_world_record(
+        game_id: str, category_id: str, variables: dict[str, str], timing: str
+    ):
         asked.append((game_id, category_id, variables))
         return faster_record
 

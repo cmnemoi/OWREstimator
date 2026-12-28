@@ -9,6 +9,8 @@ from owrestimator.collection.leaderboard_matching import (
 )
 from owrestimator.collection.tas_publication import TasPublication
 
+REAL_TIME = "realtime"
+
 
 @dataclass(frozen=True)
 class Game:
@@ -16,6 +18,7 @@ class Game:
     name: str
     released_year: int
     leaderboards: list[Leaderboard]
+    timing: str = REAL_TIME
 
 
 @dataclass(frozen=True)
@@ -50,7 +53,7 @@ class TrainingExample:
 
 
 FindGame = Callable[[str, str], Game | None]
-GetWorldRecord = Callable[[str, str, dict[str, str]], WorldRecord | None]
+GetWorldRecord = Callable[[str, str, dict[str, str], str], WorldRecord | None]
 
 
 def collect_training_example(
@@ -85,8 +88,12 @@ def collect_training_example(
     except AmbiguousGoal:
         return replace(example, rejection="ambiguous_goal")
 
+    # TASes are timed in real time, which the best runs of other leaderboards miss.
+    if game.timing != REAL_TIME:
+        return replace(example, rejection="other_timing")
+
     world_record = get_world_record(
-        game.id, leaderboard.category_id, leaderboard.variables
+        game.id, leaderboard.category_id, leaderboard.variables, REAL_TIME
     )
     if world_record is None:
         return replace(example, rejection="no_run")
@@ -120,7 +127,7 @@ def refresh_world_record(
     """Records keep falling long after a TAS has been published."""
     assert example.game_id and example.category_id and example.variables is not None
     world_record = get_world_record(
-        example.game_id, example.category_id, example.variables
+        example.game_id, example.category_id, example.variables, REAL_TIME
     )
     refreshed = replace(example, collected_on=today)
     if world_record is None:

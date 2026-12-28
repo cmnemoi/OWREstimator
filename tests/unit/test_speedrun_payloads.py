@@ -68,7 +68,9 @@ def test_world_record_comes_with_every_real_time_run() -> None:
         },
     ]
 
-    assert world_record_from_payload({"runs": runs}) == WorldRecord(
+    assert world_record_from_payload(
+        {"timing": "realtime", "runs": runs}
+    ) == WorldRecord(
         time=97.3,
         nb_of_runs=2,
         run_times=[97.3, 105.6],
@@ -77,10 +79,10 @@ def test_world_record_comes_with_every_real_time_run() -> None:
     )
 
 
-def test_leaderboard_without_real_time_has_no_world_record() -> None:
+def test_leaderboard_without_time_has_no_world_record() -> None:
     runs = [{"run": {"times": {"realtime_t": 0}, "date": None}}]
 
-    assert world_record_from_payload({"runs": runs}) is None
+    assert world_record_from_payload({"timing": "realtime", "runs": runs}) is None
 
 
 BUBBLE_BOBBLES = ["Bubble Bobble (GB)", "Bubble Bobble (NES)", "Final Bubble Bobble"]
@@ -121,6 +123,7 @@ class SearchedNames:
                     "id": known_name,
                     "names": {"international": known_name},
                     "released": 1998,
+                    "ruleset": {"default-time": "ingame"},
                     "categories": {"data": []},
                 }
                 for known_name in self._known_names
@@ -147,3 +150,34 @@ def test_known_game_is_searched_once() -> None:
 
 def test_sequel_named_with_a_plus_is_another_game() -> None:
     assert choose_game_name("Golf", "NES", ["Golf+"]) is None
+
+
+def test_record_is_ranked_with_the_timing_of_the_leaderboard() -> None:
+    """The best runs of Furi are only timed in game."""
+    runs = [
+        {
+            "run": {
+                "times": {"realtime_t": 1983, "ingame_t": 0},
+                "date": "2017-06-04",
+                "weblink": "https://obsolete",
+            }
+        },
+        {
+            "run": {
+                "times": {"realtime_t": 0, "ingame_t": 1621},
+                "date": "2022-03-01",
+                "weblink": "https://record",
+            }
+        },
+    ]
+
+    record = world_record_from_payload({"timing": "ingame", "runs": runs})
+
+    assert record is not None
+    assert (record.time, record.weblink) == (1621, "https://record")
+
+
+def test_game_knows_how_its_leaderboards_are_timed() -> None:
+    game = SpeedrunCom(SearchedNames("Furi")).find_game("Furi", "PC")
+
+    assert game is not None and game.timing == "ingame"

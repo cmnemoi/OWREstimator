@@ -50,7 +50,7 @@ def show_predictor() -> None:
 
     prediction = predict_tas_time(game, leaderboard, speedrun_com.get_world_record)
     if prediction is None:
-        st.error("This category doesn't have any real-time run to learn from.")
+        st.error("This category doesn't have any timed run to learn from.")
         return
     record_column, prediction_column = st.columns(2)
     record_column.metric("World record", prediction.WR_time)
