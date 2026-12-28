@@ -41,7 +41,7 @@ The CSV files in `data/` belong to the 2021 version. Nothing reads them except t
 | `interval.joblib` | Predicts the range around it |
 | `report.json` | Training date, size and hash of the data, errors of the model and of the baseline, coverage of the range |
 | `training_set.csv` | What the model learned from, with the prediction made for each TAS without its game |
-| `monitoring_history.jsonl` | One line per run of the pipeline |
+| `monitoring_history.jsonl` | One line per run of the pipeline. The monthly runs without a new model are only in *Actions › Retraining* |
 
 ## Features
 

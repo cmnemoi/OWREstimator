@@ -46,7 +46,7 @@ mise run history      # add the past retrainings to MLflow
 
 ## Keeping the model up to date
 
-World records keep falling. Every month, a GitHub workflow collects the new records and TASes, checks whether they contradict the model, and retrains it after 30 changes. It then opens a pull request; merging it deploys the new model.
+World records keep falling. Every month, a GitHub workflow collects the new records and TASes, checks whether they contradict the model, and retrains it after 30 changes. A new model comes with a pull request; merging it deploys the model.
 
 The monitoring page of the app shows where things stand:
 

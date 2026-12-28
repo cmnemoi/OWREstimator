@@ -28,6 +28,6 @@ Each one is a [Kolmogorov-Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov
 | Not enough data | Fewer than 30 values on either side |
 | Stable | Anything else |
 
-`error` only raises an alert when the errors grow. A drift does not start a retraining: it warns the person who reviews the pull request.
+`error` only raises an alert when the errors grow. A drift does not start a retraining: it warns the person who reads the summary of the run.
 
 The constants are in `owrestimator/monitoring/drift.py` and `owrestimator/pipeline.py`.

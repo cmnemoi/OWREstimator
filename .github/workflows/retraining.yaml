@@ -38,13 +38,14 @@ jobs:
       - name: Collect new TASes and world records
         id: collect
         if: github.event_name == 'schedule' || inputs.collect
-        # What was collected before a failure is still worth a pull request.
+        # What was collected before a failure can be enough to retrain.
         continue-on-error: true
         timeout-minutes: 330
         run: >
           mise run collect --refresh --max-refresh-minutes 210
           --contact "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
       - name: Monitor and retrain
+        id: pipeline
         env:
           COLLECTION: ${{ steps.collect.outcome }}
         run: |
@@ -54,7 +55,12 @@ jobs:
             echo "> The collection stopped before the end: read its logs." >> summary.md
           fi
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
+          # Only an accepted model rewrites its report.
+          if ! git diff --quiet -- models/report.json; then
+            echo "retrained=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Open a pull request
+        if: steps.pipeline.outputs.retrained == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: retraining/${{ github.run_id }}
@@ -63,7 +69,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --create "$BRANCH"
           git add data/collected_tas.jsonl models
-          git commit --message "chore: monitor and retrain the model"
+          git commit --message "chore: retrain the model"
           git push origin "$BRANCH"
           gh pr create --base "$GITHUB_REF_NAME" --head "$BRANCH" \
-            --title "Monitor and retrain the model" --body-file summary.md
+            --title "Retrain the model" --body-file summary.md
+      - name: Report a failed collection
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "::error::The collection stopped before the end: read its logs."
+          exit 1
