@@ -14,7 +14,7 @@ from owrestimator.collection.speedrun_com import (
 def speedrun_com(tmp_path: Path) -> SpeedrunCom:
     return SpeedrunCom(
         PoliteClient(
-            BASE_URL, SECONDS_BETWEEN_REQUESTS, "OWREstimator-scraper", tmp_path
+            BASE_URL, SECONDS_BETWEEN_REQUESTS, "OWREstimator-tests", tmp_path
         )
     )
 
