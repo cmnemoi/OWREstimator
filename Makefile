@@ -22,7 +22,7 @@ setup-git-hooks:
 	git config core.hooksPath hooks
 
 test:
-	uv run pytest -v --cov=owrestimator --cov-report=xml
+	uv run pytest -v -n auto --dist loadfile --cov=owrestimator --cov-report=xml
 
 collect:
 	uv run python -m owrestimator.collection
