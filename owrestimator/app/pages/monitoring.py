@@ -52,7 +52,7 @@ STATUSES = {
 
 def show_monitoring() -> None:
     if not (MODELS / MODEL_FILE).exists():
-        st.info("No model has been trained yet. Run `make pipeline` to train one.")
+        st.info("No model has been trained yet. Run `mise run pipeline` to train one.")
         return
 
     training_report = json.loads((MODELS / REPORT_FILE).read_text())

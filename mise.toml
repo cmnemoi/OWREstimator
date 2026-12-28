@@ -1,3 +1,55 @@
 [tools]
 python = "3.14"
 uv = "0.14.0"
+
+# uv installs the dependencies a task needs before running it.
+# Arguments after the task name are passed to its command: mise run collect --limit 10
+
+[tasks.app]
+description = "Run the app on http://localhost:8501"
+run = "uv run streamlit run owrestimator/app/main.py"
+
+[tasks.test]
+description = "Run the automated tests and measure their coverage"
+run = "uv run --locked --group test pytest -n auto --dist loadfile --cov=owrestimator --cov-report=xml"
+
+[tasks.format]
+description = "Format the code and fix what the linter can fix"
+run = ["uv run --group lint ruff format .", "uv run --group lint ruff check . --fix"]
+
+[tasks.check]
+description = "Fail when the code isn't formatted or doesn't pass the linter"
+run = ["uv run --locked --group lint ruff format . --diff", "uv run --locked --group lint ruff check ."]
+
+[tasks.ci]
+description = "Everything that must pass before a change leaves the machine: what the pre-push hook runs"
+depends = ["check", "test"]
+
+[tasks.hooks]
+description = "Install the git hooks, once per clone: format on commit, mise run ci on push"
+run = "git config core.hooksPath hooks"
+
+[tasks.collect]
+description = "Collect the new TASes and their world records, politely, so for hours: mise run collect [--limit 10] [--refresh] [--contact <url or email>]"
+run = "uv run python -m owrestimator.collection"
+
+[tasks.retrain]
+description = "Train the model on the collected data, and save it only if it beats the baseline"
+run = "uv run python -m owrestimator.training.retrain"
+
+[tasks.pipeline]
+description = "Monitor the deployed model, and retrain it when enough has changed"
+run = "uv run python -m owrestimator.pipeline"
+
+[tasks.backtest]
+description = "Replay the model at the start of each year, and count the predictions beaten since"
+run = "uv run python -m owrestimator.monitoring.backtest"
+
+[tasks.experiments]
+description = "Compare the deployed model with the other candidates, and track them with MLflow"
+run = "uv run --group experiments python -m owrestimator.experiments.compare"
+
+[tasks.experiments-ui]
+description = "Browse the tracked experiments on http://localhost:5000/#/experiments/1/runs"
+env = { MLFLOW_DISABLE_TELEMETRY = "true" }
+run = "uv run --group experiments mlflow ui --backend-store-uri sqlite:///mlflow.db"

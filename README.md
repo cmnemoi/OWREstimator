@@ -20,7 +20,7 @@ The deployed model learns from 1007 TASes. Cross-validated on games it never saw
 
 Each prediction comes with an interval that should hold the real limit 8 times out of 10: it held 80% of the TASes in cross-validation. It is wide on obscure leaderboards, where the error is about three times larger than on leaderboards of more than 20 runs.
 
-`make experiments` compares the deployed model with other algorithms and features, on 8 repeated cross-validations of the same data. None is better on both errors, so the simplest model stays: the limit is the information in a leaderboard, not the algorithm.
+`mise run experiments` compares the deployed model with other algorithms and features, on 8 repeated cross-validations of the same data. None is better on both errors, so the simplest model stays: the limit is the information in a leaderboard, not the algorithm.
 
 # How it works
  * **Label**: the time of the current TAS, compared with the record of its own subcategory. TASes slower than the record are left out, since they are not a limit, and so are those ending the game with a glitch that runners may ban.
@@ -37,22 +37,22 @@ uv run streamlit run owrestimator/app/main.py
 ```
 
 # Retraining
- * `make collect` compares each current TAS with the real-time record of its own subcategory and appends the result to `data/collected_tas.jsonl`. It can be interrupted and resumed. Rejected TASes are logged with the reason. Leaderboards ranked by in-game or loadless time are left out: their best runs often have no real time.
- * `make retrain` validates the data, cross-validates the model, and only saves it in `models/` if it beats the baseline.
- * `make pipeline` chains monitoring and retraining. It is what runs every month.
+ * `mise run collect` compares each current TAS with the real-time record of its own subcategory and appends the result to `data/collected_tas.jsonl`. It can be interrupted and resumed. Rejected TASes are logged with the reason. Leaderboards ranked by in-game or loadless time are left out: their best runs often have no real time.
+ * `mise run retrain` validates the data, cross-validates the model, and only saves it in `models/` if it beats the baseline.
+ * `mise run pipeline` chains monitoring and retraining. It is what runs every month.
 
 The collection never hurries the sites: one request at a time, 60 s apart on TASVideos (its `Crawl-delay`) and 10 s apart on speedrun.com. It halves its pace each time a site finds it too fast, backs off exponentially with jitter, obeys `Retry-After`, caches responses for a week, and stops when a site refuses it or stays unavailable. It identifies itself as `OWREstimator-scraper`; add a contact with `uv run python -m owrestimator.collection --contact <url or email>`, and try it first with `--limit 10`.
 
 Both sites restrict AI uses in their robots.txt (speedrun.com: `ai-train=no`). Ask for their agreement before a full collection.
 
 # Experiments
- * `make experiments` measures every candidate of `owrestimator/experiments/candidates.py` and tracks it with [MLflow](https://mlflow.org/): errors, share of the splits won against the deployed model, parameters, version of the code and hash of the data.
- * `make experiments-ui` serves the history of the runs on http://localhost:5000/#/experiments/1/runs.
+ * `mise run experiments` measures every candidate of `owrestimator/experiments/candidates.py` and tracks it with [MLflow](https://mlflow.org/): errors, share of the splits won against the deployed model, parameters, version of the code and hash of the data.
+ * `mise run experiments-ui` serves the history of the runs on http://localhost:5000/#/experiments/1/runs.
 
 Runs are stored in a local `mlflow.db`. Set `MLFLOW_TRACKING_URI` to share them on a server. MLflow is in its own dependency group, so the app does not install it.
 
 # Monitoring
-World records fall far more often than TASes are published, so `make pipeline` watches both:
+World records fall far more often than TASes are published, so `mise run pipeline` watches both:
 
  * **Beaten predictions**: a record faster than the best possible time predicted at training proves the model wrong. The opposite proves nothing: only TASes measure the error.
  * **Data drift**: do the leaderboards of today still look like the training set?
@@ -61,7 +61,7 @@ World records fall far more often than TASes are published, so `make pipeline` w
 
 Drifts are Kolmogorov-Smirnov tests, which raise an alert when `p < 0.01` and the distance is at least 0.1, and need at least 30 examples. The model is retrained after 30 changes (new TASes and improved records), which happens about every 6 weeks.
 
-`make backtest` replays the model at the start of each year since 2016, from the dates of the runs, and counts the predictions beaten since. It is approximate: a leaderboard only keeps the best run of each player.
+`mise run backtest` replays the model at the start of each year since 2016, from the dates of the runs, and counts the predictions beaten since. It is approximate: a leaderboard only keeps the best run of each player.
 
 The Monitoring page of the app shows these signals, the error by leaderboard size and the outcome of the collection.
 

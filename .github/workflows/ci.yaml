@@ -10,6 +10,7 @@ on:
     paths:
       - ".github/workflows/**"
       - "**/*.py"
+      - "mise.toml"
       - "pyproject.toml"
       - "uv.lock"
   workflow_dispatch:
@@ -22,23 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332
         name: Checkout
-      - name: Install uv
-        uses: astral-sh/setup-uv@a7e15805d229f8677c5ddf08590a8cb972658599
+      - name: Install Python and uv
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - name: Cache the dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
-          cache-dependency-glob: "uv.lock"
-          enable-cache: true
-          version: "0.14.0"
-      - name: Set up Python
-        uses: actions/setup-python@39cd14951b08e74b54015e9e001cdefcf80e669f
-        with:
-          python-version-file: ".python-version"
-      - name: Install dependencies
-        run: uv sync --locked --no-group dev --group lint
-      - name: Check code format with Ruff
-        run: make check-format
-      - name: Lint code with Ruff
-        run: make check-lint
-  
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ github.job }}-${{ hashFiles('uv.lock') }}
+      - name: Check the format and lint the code with Ruff
+        run: mise run check
+
   test:
     name: Tests
     runs-on: ubuntu-22.04
@@ -46,20 +40,15 @@ jobs:
     steps:
       - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332
         name: Checkout
-      - name: Install uv
-        uses: astral-sh/setup-uv@a7e15805d229f8677c5ddf08590a8cb972658599
+      - name: Install Python and uv
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01
+      - name: Cache the dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
-          cache-dependency-glob: "uv.lock"
-          enable-cache: true
-          version: "0.14.0"
-      - name: Set up Python
-        uses: actions/setup-python@39cd14951b08e74b54015e9e001cdefcf80e669f
-        with:
-          python-version-file: ".python-version"
-      - name: Install dependencies
-        run: uv sync --locked --no-group dev --group test
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-${{ github.job }}-${{ hashFiles('uv.lock') }}
       - name: Run tests with pytest
-        run: make test
+        run: mise run test
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@e28ff129e5465c2c0dcc6f003fc735cb6ae0c673
         with:
