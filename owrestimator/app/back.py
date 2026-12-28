@@ -1,4 +1,3 @@
-import datetime
 from dataclasses import dataclass
 from typing import Optional
 
@@ -26,9 +25,20 @@ def predict_tas_time(
     if world_record is None:
         return None
 
-    predicted_time = predict_tas_time_from_wr(game, world_record)
+    predicted_time = predict_tas_time_from_wr(world_record)
     return TASPrediction(
-        predicted_time=str(datetime.timedelta(seconds=predicted_time)),
+        predicted_time=format_time(predicted_time),
         WR_link=world_record.weblink,
-        WR_time=str(datetime.timedelta(seconds=world_record.time)),
+        WR_time=format_time(world_record.time),
     )
+
+
+def format_time(seconds: float) -> str:
+    """Write a time as speedrunners do: `1:37.303`, `1:00:05.000`."""
+    milliseconds = round(seconds * 1000)
+    minutes, milliseconds = divmod(milliseconds, 60_000)
+    hours, minutes = divmod(minutes, 60)
+    rest = f"{milliseconds / 1000:.3f}"
+    if hours:
+        return f"{hours}:{minutes:02}:{rest:0>6}"
+    return f"{minutes}:{rest:0>6}" if minutes else rest

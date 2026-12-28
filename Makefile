@@ -24,9 +24,6 @@ setup-git-hooks:
 test:
 	uv run pytest -v --cov=owrestimator --cov-report=xml
 
-train:
-	uv run python owrestimator/training/train.py
-
 collect:
 	uv run python -m owrestimator.collection
 
@@ -39,4 +36,4 @@ pipeline:
 retrain:
 	uv run python -m owrestimator.training.retrain
 
-.PHONY: all backtest check check-format check-lint collect install lint pipeline retrain test train setup-git-hooks
+.PHONY: all backtest check check-format check-lint collect install lint pipeline retrain test setup-git-hooks
