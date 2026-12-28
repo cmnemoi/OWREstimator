@@ -155,3 +155,28 @@ def test_boards_of_several_categories_are_not_merged() -> None:
 
     with pytest.raises(AmbiguousGoal):
         find_leaderboard("baseline", "GBA", leaderboards)
+
+
+@pytest.mark.parametrize(
+    "labels",
+    [
+        ("Official Releases", "Emulator"),
+        ("Original Cartridge", "Flash Cartridge", "Emulator"),
+        ("Hardware", "Emu"),
+    ],
+)
+def test_hardware_has_many_names(labels: tuple[str, ...]) -> None:
+    leaderboards = hardware_leaderboards(*labels)
+
+    assert find_leaderboard("baseline", "DS", leaderboards).subcategory == ""
+
+
+def test_category_for_home_consoles_is_not_the_one_of_a_handheld_tas() -> None:
+    leaderboards = [
+        Leaderboard("console", "Any% (console)", "", {}),
+        Leaderboard("gba", "Any% (GBA)", "Easy", {"d": "easy"}),
+        Leaderboard("gba", "Any% (GBA)", "Superhero", {"d": "hero"}),
+    ]
+
+    with pytest.raises(AmbiguousGoal):
+        find_leaderboard("baseline", "GBA", leaderboards)

@@ -1,5 +1,6 @@
 import re
 from collections.abc import Iterator
+from dataclasses import replace
 from functools import cached_property
 from itertools import product
 from typing import Any
@@ -7,8 +8,8 @@ from typing import Any
 from owrestimator.collection.collect import Game, WorldRecord
 from owrestimator.collection.leaderboard_matching import Leaderboard
 from owrestimator.collection.platforms import (
+    is_released_on,
     named_platforms,
-    platform_of,
     without_platforms,
 )
 from owrestimator.collection.polite_client import NotFound, PoliteClient
@@ -49,6 +50,12 @@ class SpeedrunCom:
         ]
 
     def find_game(self, name: str, system: str) -> Game | None:
+        game = self._find_game(name, system)
+        if game is None:
+            return None
+        return replace(game, platforms=self._platforms_of(game))
+
+    def _find_game(self, name: str, system: str) -> Game | None:
         for searched_name in dict.fromkeys([name, _simplified(name)]):
             games: dict[str, Game] = {}
             for page in self._search_pages(searched_name):
@@ -79,25 +86,25 @@ class SpeedrunCom:
             for game in games
             if ":" in game.name
             and _normalized(game.name.split(":")[0]) == _normalized(name)
-            and self._runs_on(game, system)
+            and is_released_on(system, self._platforms_of(game))
         ]
         return candidates[0] if len(candidates) == 1 else None
 
-    def _runs_on(self, game: Game, system: str) -> bool:
-        platforms = {self._platforms.get(id) for id in game.platform_ids}
-        return not platforms.isdisjoint(named_platforms(system))
+    def _platforms_of(self, game: Game) -> tuple[str, ...]:
+        names = (self._platform_names.get(id) for id in game.platform_ids)
+        return tuple(name for name in names if name is not None)
 
     @cached_property
-    def _platforms(self) -> dict[str, str | None]:
-        platforms: dict[str, str | None] = {}
+    def _platform_names(self) -> dict[str, str]:
+        names: dict[str, str] = {}
         for page in range(MAX_PAGES):
             payload = self._client.get(
                 "platforms", max=PLATFORMS_PAGE_SIZE, offset=page * PLATFORMS_PAGE_SIZE
             )
-            platforms |= {p["id"]: platform_of(p["name"]) for p in payload["data"]}
+            names |= {platform["id"]: platform["name"] for platform in payload["data"]}
             if len(payload["data"]) < PLATFORMS_PAGE_SIZE:
                 break
-        return platforms
+        return names
 
     def get_world_record(
         self, game_id: str, category_id: str, variables: dict[str, str], timing: str

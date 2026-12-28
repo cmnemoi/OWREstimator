@@ -25,6 +25,7 @@ Out of 4729 TASes on 2026-12-28:
 | `unknown_game` | 1523 | No game with this name on speedrun.com |
 | `unknown_goal` | 1426 | No leaderboard with the rules of the TAS |
 | `ambiguous_goal` | 378 | Several leaderboards could match |
+| `other_platform` | new | The game found was not released on the platform of the TAS |
 | `other_timing` | 55 | Leaderboard ranked without loads or by an in-game timer |
 | `no_run` | 32 | Empty leaderboard |
 

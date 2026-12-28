@@ -246,3 +246,12 @@ def test_name_that_several_subtitled_games_share_is_refused() -> None:
     )
 
     assert found_name(client, "Batman", "NES") is None
+
+
+def test_found_game_knows_its_platforms() -> None:
+    client = SearchedNames("Contra", platforms=("nes", "unlisted"))
+
+    game = SpeedrunCom(client).find_game("Contra", "NES")
+
+    assert game is not None
+    assert game.platforms == ("Nintendo Entertainment System",)

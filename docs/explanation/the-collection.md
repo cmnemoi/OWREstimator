@@ -18,8 +18,10 @@ The name of the game needs the same care. The script accepts a different spellin
 
 This rejects 7 TASes out of 10. I prefer 1007 examples I can trust to a larger set of doubtful ones.
 
-## Two traps
+## Three traps
 
 **Glitches that end the game.** Some TASes jump to the credits in seconds, where players race under rules that ban it. Early versions predicted 0.2 seconds for Super Mario Bros. 3. These TASes are now left out of the training.
+
+**Games with the same name.** Spider-Man 2 on DS is not the game of the GameCube, and a Flash game called Uncharted 2 has little to do with the PlayStation 3 one. The script compared them anyway, until I looked at the TASes much faster than their record. It now checks that speedrun.com lists the game on the platform of the TAS.
 
 **Timing methods.** Some leaderboards use an in-game timer, and their best runs may have no real time at all. The script used to read real time everywhere: for Furi, it took a 33-minute run from 2017 for the record, which was 27 minutes. It now reads the timing of each leaderboard, and only learns from those in real time, like TASes. The app accepts them all, with a rougher estimate for the others.

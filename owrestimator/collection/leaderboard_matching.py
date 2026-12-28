@@ -13,7 +13,10 @@ GAME_BREAKING_GLITCH = re.compile(r"(?<!no )\b(game end|warp|save) glitch\b")
 NEW_GAME_PLUS = re.compile(r"\b(new ?game|ng) ?\+")
 PERCENT_PLUS = re.compile(r"% ?\+")
 # A perfect run is as fast on both.
-HARDWARE = re.compile(r"\b(console|emulator|emu)\b", re.IGNORECASE)
+HARDWARE = re.compile(
+    r"\b(console|emulator|emu|hardware|official releases|(original|flash) cartridge)\b",
+    re.IGNORECASE,
+)
 REGION = re.compile(r"\b(ntsc|pal)\b", re.IGNORECASE)
 
 
@@ -115,14 +118,15 @@ def _is_from_region(leaderboard: Leaderboard, is_pal: bool) -> bool:
 
 
 def _all_rules(leaderboard: Leaderboard) -> frozenset[str]:
-    return _rules(f"{leaderboard.category} {leaderboard.subcategory}")
+    subcategory = HARDWARE.sub("", leaderboard.subcategory)
+    return _rules(f"{leaderboard.category} {subcategory}")
 
 
 def _rules(text: str) -> frozenset[str]:
     """Playing alone and beating the game any way are implied, thus not rules."""
     rules = REGION.sub("", without_platforms(text.lower()))
     rules = BEAT_THE_GAME.sub("", SOLO.sub("", rules))
-    rules = HARDWARE.sub("", COOP.sub("coop", rules))
+    rules = COOP.sub("coop", rules)
     rules = PERCENT_PLUS.sub(" plus", NEW_GAME_PLUS.sub("newgameplus", rules))
     words = frozenset(re.findall(r"[a-z0-9]+", rules)) - UNRESTRICTED_WORDS
     return frozenset(_singular(word) for word in words)

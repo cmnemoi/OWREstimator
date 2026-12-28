@@ -7,6 +7,7 @@ from owrestimator.collection.leaderboard_matching import (
     UnknownGoal,
     find_leaderboard,
 )
+from owrestimator.collection.platforms import is_released_on
 from owrestimator.collection.tas_publication import TasPublication
 
 REAL_TIME = "realtime"
@@ -20,6 +21,7 @@ class Game:
     leaderboards: list[Leaderboard]
     timing: str = REAL_TIME
     platform_ids: tuple[str, ...] = ()
+    platforms: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -76,6 +78,8 @@ def collect_training_example(
     game = find_game(publication.game, publication.system)
     if game is None:
         return replace(example, rejection="unknown_game")
+    if is_released_on(publication.system, game.platforms) is False:
+        return replace(example, rejection="other_platform")
 
     try:
         leaderboard = find_leaderboard(

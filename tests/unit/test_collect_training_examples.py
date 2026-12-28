@@ -81,6 +81,14 @@ def test_tas_is_not_compared_with_runs_timed_in_game() -> None:
     assert collect(game=timed_in_game).rejection == "other_timing"
 
 
+def test_tas_is_not_compared_with_a_game_of_the_same_name_on_other_platforms() -> None:
+    """Spider-Man 2 on DS is not the game of the GameCube."""
+    game = replace(BUBBLE_BOBBLE, platforms=("GameCube",))
+
+    assert collect(game=game).rejection == "other_platform"
+    assert collect(goal="pacifist", game=game).rejection == "other_platform"
+
+
 def test_refresh_only_updates_the_record_of_the_same_leaderboard() -> None:
     asked = []
     faster_record = WorldRecord(1700.0, 1, [1700.0], ["2027-01-20"], "https://run")

@@ -1,4 +1,5 @@
 import re
+from collections.abc import Collection
 
 ALIASES = {
     "nes": ["nes", "famicom", "nintendo entertainment system"],
@@ -32,7 +33,7 @@ ALIASES = {
     "psx": ["psx", "ps1", "playstation"],
     "ps2": ["ps2", "playstation 2"],
     "xbox": ["xbox"],
-    "pce": ["pce", "pc engine", "turbografx-16", "tg16"],
+    "pce": ["pce", "pc engine", "turbografx-16", "tg16", "turbografx-16/pc engine"],
     "arcade": ["arcade"],
     "dos": ["dos", "ms-dos", "pc"],
     "fds": ["fds", "famicom disk system"],
@@ -40,6 +41,15 @@ ALIASES = {
     "c64": ["c64", "commodore 64"],
     "a2600": ["a2600", "atari 2600"],
 }
+# These names are common words, which must stay in the names of games.
+OTHER_PLATFORMS = {
+    "flash": ["flash", "web", "pc"],
+    "3ds": ["nintendo 3ds", "new nintendo 3ds"],
+    "pico8": ["pico-8"],
+    "zxs": ["zx spectrum"],
+}
+# Both run the same cartridge or the same game.
+COMPATIBLE = {"fds": "nes", "gbc": "gb", "gb": "gbc"}
 PLATFORM_BY_ALIAS = {
     alias: platform for platform, aliases in ALIASES.items() for alias in aliases
 }
@@ -61,6 +71,19 @@ def named_platforms(text: str) -> frozenset[str]:
 def platform_of(name: str) -> str | None:
     """The platform with exactly this name: `PlayStation 3` is not a `PlayStation`."""
     return PLATFORM_BY_ALIAS.get(name.lower())
+
+
+def is_released_on(system: str, platforms: Collection[str]) -> bool | None:
+    """`None` when it cannot be checked."""
+    expected_names = set(OTHER_PLATFORMS.get(system.lower(), []))
+    platform = platform_of(system)
+    if platform is not None:
+        expected_names.update(ALIASES[platform])
+        if platform in COMPATIBLE:
+            expected_names.update(ALIASES[COMPATIBLE[platform]])
+    if not expected_names or not platforms:
+        return None
+    return not expected_names.isdisjoint(name.lower() for name in platforms)
 
 
 def without_platforms(text: str) -> str:
