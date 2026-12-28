@@ -57,7 +57,13 @@ def main() -> None:
             publication, speedruns.find_game, speedruns.get_world_record, today
         )
         log.append(example)
-        logger.info("%s: %s", example.game, example.rejection or "accepted")
+        logger.info(
+            '%s (%s) "%s": %s',
+            example.game,
+            example.system,
+            example.goal,
+            example.rejection or "accepted",
+        )
 
     log.compact()
     outcomes = Counter(example.rejection or "accepted" for example in log.examples())
