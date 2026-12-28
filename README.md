@@ -1,75 +1,60 @@
 # TAS Predictor
 
-[![Continous Integration](https://github.com/cmnemoi/OWREstimator/actions/workflows/ci.yaml/badge.svg)](https://github.com/cmnemoi/OWREstimator/actions/workflows/ci.yaml)
+[![Continuous Integration](https://github.com/cmnemoi/OWREstimator/actions/workflows/ci.yaml/badge.svg)](https://github.com/cmnemoi/OWREstimator/actions/workflows/ci.yaml)
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://taspredictor.streamlit.app/)
 
-How fast can a speedrun get? This app predicts the best possible time of any [speedrun.com](https://www.speedrun.com) leaderboard, by learning from tool-assisted speedruns (TASes), which play games close to perfectly.
+How fast can a speedrun get? Pick a game and a category from [speedrun.com](https://www.speedrun.com), and this app estimates the best possible time.
 
-It started in 2021 as a student project and was rebuilt in 2026 as a monitored product, organised after [Made With ML](https://madewithml.com/).
+**[Try it online](https://taspredictor.streamlit.app/)**
 
-# Results
-On 454 TASes published since May 2021, which none of these models had seen:
+<img src="docs/images/predictor.png" alt="Super Mario Odyssey Any%: a world record of 55:13 and a best possible time of 52:08" width="560">
 
-| Model | Mean absolute error | Median relative error | Slower than the record |
-|---|---|---|---|
-| 2021 model | 392 s | 12.8% | 8% of predictions |
-| Median improvement (baseline) | 385 s | **9.8%** | never |
-| Current method, trained on TASes older than May 2021 | **298 s** | **9.8%** | never |
+The model learned from 1007 tool-assisted speedruns (TASes) published on [TASVideos](https://tasvideos.org). Their authors build them frame by frame, so they come close to a perfect run.
 
-The deployed model learns from 1007 TASes. Cross-validated on games it never saw, it has a mean absolute error of 292 s (baseline: 351 s) and a median relative error of 8.4% (baseline: 9.9%).
+## Can you trust it?
 
-Each prediction comes with an interval that should hold the real limit 8 times out of 10: it held 80% of the TASes in cross-validation. It is wide on obscure leaderboards, where the error is about three times larger than on leaderboards of more than 20 runs.
+I tested the method on 454 TASes published after May 2021, with a model trained only on older ones:
 
-`mise run experiments` compares the deployed model with other algorithms and features, on 8 repeated cross-validations of the same data. None is better on both errors, so the simplest model stays: the limit is the information in a leaderboard, not the algorithm.
+| | Mean error | Median error |
+|---|---|---|
+| My first model (2021) | 392 s | 12.8% |
+| Applying the median improvement to every record | 385 s | 9.8% |
+| **Current method** | **298 s** | 9.8% |
 
-# How it works
- * **Label**: the time of the current TAS, compared with the record of its own subcategory. TASes slower than the record are left out, since they are not a limit, and so are those ending the game with a glitch that runners may ban.
- * **Target**: the share of the record that the TAS takes, bounded so that a prediction is never slower than the record.
- * **Features**: the time of the record, the number of runs, and the gap between the two best runs. Release year, platform, age of the record and recent activity were tried and brought no clear gain.
- * **Limit of the data**: only games with a TAS are learned from, and about one TAS out of five ends up in the training set. Most others have no leaderboard with the same rules.
+Expect about 5% of error on a leaderboard with 20 runs or more, and 16% on one with 3 runs or fewer. The app also gives a range, which contains the real limit 8 times out of 10.
 
-# Run it
-```bash
-uv sync --locked
-```
-```bash
-uv run streamlit run owrestimator/app/main.py
+Games timed without loads or with an in-game timer get a rougher estimate: the model has only seen real-time leaderboards.
+
+## Development
+
+You need [mise](https://mise.jdx.dev), which installs Python and uv:
+
+```sh
+mise install
+mise run app
 ```
 
-# Retraining
- * `mise run collect` compares each current TAS with the real-time record of its own subcategory and appends the result to `data/collected_tas.jsonl`. It can be interrupted and resumed. Rejected TASes are logged with the reason. Leaderboards ranked by in-game or loadless time are left out: their best runs often have no real time.
- * `mise run retrain` validates the data, cross-validates the model, and only saves it in `models/` if it beats the baseline.
- * `mise run pipeline` chains monitoring and retraining. It is what runs every month.
+`mise tasks` lists the other commands. The ones you will use most:
 
-The collection never hurries the sites: one request at a time, 60 s apart on TASVideos (its `Crawl-delay`) and 10 s apart on speedrun.com. It halves its pace each time a site finds it too fast, backs off exponentially with jitter, obeys `Retry-After`, caches responses for a week, and stops when a site refuses it or stays unavailable. It identifies itself as `OWREstimator-scraper`; add a contact with `uv run python -m owrestimator.collection --contact <url or email>`, and try it first with `--limit 10`.
+```sh
+mise run hooks        # once per clone: format on commit, mise run ci on push
+mise run test         # mise run ci adds the format and lint checks
+mise run retrain      # train the model on data/collected_tas.jsonl
+mise run experiments  # compare the model with 7 others, tracked in MLflow
+```
 
-Both sites restrict AI uses in their robots.txt (speedrun.com: `ai-train=no`). Ask for their agreement before a full collection.
+## Keeping the model up to date
 
-# Experiments
- * `mise run experiments` measures every candidate of `owrestimator/experiments/candidates.py` and tracks it with [MLflow](https://mlflow.org/): errors, share of the splits won against the deployed model, parameters, version of the code and hash of the data.
- * `mise run experiments-ui` serves the history of the runs on http://localhost:5000/#/experiments/1/runs.
+World records keep falling. Every month, a GitHub workflow collects the new records and TASes, checks whether they contradict the model, and retrains it after 30 changes. It then opens a pull request; merging it deploys the new model.
 
-Runs are stored in a local `mlflow.db`. Set `MLFLOW_TRACKING_URI` to share them on a server. MLflow is in its own dependency group, so the app does not install it.
+The monitoring page of the app shows where things stand:
 
-# Monitoring
-World records fall far more often than TASes are published, so `mise run pipeline` watches both:
+<img src="docs/images/monitoring.png" alt="The monitoring page: training date, error, new TASes, improved records and drift tests" width="560">
 
- * **Beaten predictions**: a record faster than the best possible time predicted at training proves the model wrong. The opposite proves nothing: only TASes measure the error.
- * **Data drift**: do the leaderboards of today still look like the training set?
- * **Target drift**: do TASes still take the same share of the world record?
- * **Concept drift**: are the errors of the deployed model on new TASes larger than at training?
+## Background
 
-Drifts are Kolmogorov-Smirnov tests, which raise an alert when `p < 0.01` and the distance is at least 0.1, and need at least 30 examples. The model is retrained after 30 changes (new TASes and improved records), which happens about every 6 weeks.
+I made the first version in 2021, as a student. I rebuilt it in 2026 to practise running a model in production, with [Made With ML](https://madewithml.com/) as a guide. The original analysis is still in [notebooks](notebooks).
 
-`mise run backtest` replays the model at the start of each year since 2016, from the dates of the runs, and counts the predictions beaten since. It is approximate: a leaderboard only keeps the best run of each player.
+## License
 
-The Monitoring page of the app shows these signals, the error by leaderboard size and the outcome of the collection.
-
-The `Retraining` workflow collects the new TASes and refreshes the world records every month, runs the pipeline and opens a pull request that compares the deployed model with the new one. Merging it deploys the new model. Set the repository variable `COLLECTION_ENABLED` to `false` to pause the monthly run. It needs the setting "Allow GitHub Actions to create and approve pull requests".
-
-# Code quality
-- The code is formatted with [Ruff](https://github.com/charliermarsh/ruff).
-- The code is linted with [Ruff](https://github.com/charliermarsh/ruff).
-- The code is tested with [pytest](https://docs.pytest.org/en/7.2.x/).
-- Quality is checked by git hooks and GitHub Actions workflows.
-
+[MIT](LICENSE). The times come from [TASVideos](https://tasvideos.org) and [speedrun.com](https://www.speedrun.com), and from the people who made these runs.
