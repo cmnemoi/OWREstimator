@@ -47,8 +47,6 @@ def show_predictor() -> None:
         return
     leaderboard = leaderboards[st.selectbox("Category:", list(leaderboards))]
 
-    if not st.button("Get the best possible time!"):
-        return
     prediction = predict_tas_time(game, leaderboard, speedrun_com.get_world_record)
     if prediction is None:
         st.error("This category doesn't have any real-time run to learn from.")

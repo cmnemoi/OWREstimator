@@ -9,7 +9,6 @@ def test_player_predicts_the_best_time_of_a_subcategory() -> None:
     assert "Any% Warpless - Unseeded" in app.selectbox[1].options
 
     app.selectbox[1].select("Any% Warpless - Unseeded").run()
-    app.button[0].click().run()
 
     assert not app.exception
     assert [metric.label for metric in app.metric] == [
