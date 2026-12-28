@@ -9,6 +9,7 @@ from owrestimator.collection import speedrun_com, tasvideos
 from owrestimator.collection.collect import (
     GetWorldRecord,
     collect_training_example,
+    needs_refresh,
     refresh_world_record,
 )
 from owrestimator.collection.collection_log import CollectionLog
@@ -74,8 +75,7 @@ def _refresh_world_records(
 ) -> None:
     oldest_fresh_day = date.fromisoformat(today) - timedelta(days=DAYS_BEFORE_REFRESH)
     for example in log.examples():
-        is_refreshable = example.rejection is None and example.game_id is not None
-        if not is_refreshable or (example.collected_on or "") > str(oldest_fresh_day):
+        if not needs_refresh(example, str(oldest_fresh_day)):
             continue
         refreshed = refresh_world_record(example, today, get_world_record)
         log.append(refreshed)

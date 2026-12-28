@@ -105,6 +105,15 @@ def collect_training_example(
     )
 
 
+def needs_refresh(example: TrainingExample, oldest_fresh_day: str) -> bool:
+    """A record already faster than its TAS will never be above it again."""
+    if example.rejection is not None or example.game_id is None:
+        return False
+    assert example.wr_time is not None
+    is_old = (example.collected_on or "") <= oldest_fresh_day
+    return is_old and example.tas_time < example.wr_time
+
+
 def refresh_world_record(
     example: TrainingExample, today: str, get_world_record: GetWorldRecord
 ) -> TrainingExample:

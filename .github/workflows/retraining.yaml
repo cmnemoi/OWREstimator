@@ -20,8 +20,8 @@ permissions:
 jobs:
   retrain:
     name: Monitor and retrain
-    # The monthly run waits for the agreement of the collected sites.
-    if: github.event_name == 'workflow_dispatch' || vars.COLLECTION_ENABLED == 'true'
+    # Set the repository variable to 'false' to pause the monthly run.
+    if: github.event_name == 'workflow_dispatch' || vars.COLLECTION_ENABLED != 'false'
     runs-on: ubuntu-22.04
     timeout-minutes: 350
 

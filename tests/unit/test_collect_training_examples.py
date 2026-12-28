@@ -1,8 +1,13 @@
+from dataclasses import replace
+
+import pytest
+
 from owrestimator.collection.collect import (
     Game,
     TrainingExample,
     WorldRecord,
     collect_training_example,
+    needs_refresh,
     refresh_world_record,
 )
 from owrestimator.collection.leaderboard_matching import Leaderboard
@@ -91,3 +96,29 @@ def test_refresh_keeps_the_known_record_of_a_leaderboard_that_disappeared() -> N
     refreshed = refresh_world_record(collect(), "2027-02-01", lambda *_: None)
 
     assert refreshed.wr_time == 1800.0
+
+
+@pytest.mark.parametrize(
+    "changes, is_needed",
+    [
+        ({}, True),
+        ({"collected_on": "2026-12-25"}, False),
+        ({"rejection": "unknown_goal"}, False),
+        ({"game_id": None}, False),
+        ({"tas_time": 2000.0}, False),
+    ],
+)
+def test_only_old_records_above_their_tas_are_refreshed(
+    changes: dict, is_needed: bool
+) -> None:
+    example = TrainingExample(
+        publication_id=1,
+        game="Contra",
+        goal="",
+        tas_time=600.0,
+        wr_time=700.0,
+        game_id="contra",
+        collected_on="2026-12-01",
+    )
+
+    assert needs_refresh(replace(example, **changes), "2026-12-20") == is_needed
