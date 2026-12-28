@@ -23,6 +23,7 @@ def test_publication_is_read_from_tasvideos_payload() -> None:
         system="NES",
         time=pytest.approx(1638.383, abs=0.001),
         published_on="2004-04-19",
+        is_pal=False,
     )
 
 
@@ -56,3 +57,47 @@ def test_region_is_not_part_of_the_game_name() -> None:
     }
 
     assert TasPublication.from_payload(payload).game == "Deadly Towers"
+
+
+@pytest.mark.parametrize(
+    "title, goal, game",
+    [
+        (
+            'GBA DK: King of Swing "Diddy mode" by Tarzan in 1:00',
+            "Diddy Mode",
+            "DK: King of Swing",
+        ),
+        (
+            'GC Ikaruga "2 players" (50,230,200) by Tarzan in 1:00',
+            "2 players",
+            "Ikaruga",
+        ),
+        (
+            "NES Cobra Command by \u00a3e N\u00e9croyeur in 10:09.33",
+            "baseline",
+            "Cobra Command",
+        ),
+        (
+            'SMS Zool: Ninja of the "Nth" Dimension by Tarzan in 1:00',
+            "baseline",
+            'Zool: Ninja of the "Nth" Dimension',
+        ),
+    ],
+)
+def test_game_name_is_read_from_unusual_titles(
+    title: str, goal: str, game: str
+) -> None:
+    payload = BUBBLE_BOBBLE | {
+        "title": title,
+        "goal": goal,
+        "systemCode": title.split()[0],
+    }
+
+    assert TasPublication.from_payload(payload).game == game
+
+
+def test_region_is_read_from_the_frame_rate() -> None:
+    pal = BUBBLE_BOBBLE | {"systemFrameRate": 50.0069}
+
+    assert TasPublication.from_payload(pal).is_pal
+    assert not TasPublication.from_payload(BUBBLE_BOBBLE).is_pal

@@ -75,7 +75,10 @@ def collect_training_example(
 
     try:
         leaderboard = find_leaderboard(
-            publication.goal, publication.system, game.leaderboards
+            publication.goal,
+            publication.system,
+            game.leaderboards,
+            is_pal=publication.is_pal,
         )
     except UnknownGoal:
         return replace(example, rejection="unknown_goal")

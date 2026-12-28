@@ -7,6 +7,9 @@ UNRESTRICTED_WORDS = frozenset({"any", "baseline", "warps"})
 BEAT_THE_GAME = re.compile(r"\bbeat the game\b")
 SOLO = re.compile(r"\b(1|one|single)[ -]?players?\b|\b1p\b|\bsolo\b")
 COOP = re.compile(r"\b(2|two)[ -]?players?\b|\b2p\b|\bco-?op\b")
+# Any% allows every glitch, unless the TAS says that it refuses one.
+GAME_BREAKING_GLITCH = re.compile(r"(?<!no )\b(game end|warp|save) glitch\b")
+REGION = re.compile(r"\b(ntsc|pal)\b", re.IGNORECASE)
 
 
 class UnknownGoal(Exception):
@@ -30,18 +33,19 @@ class Leaderboard:
 
 
 def find_leaderboard(
-    goal: str, system: str, leaderboards: list[Leaderboard]
+    goal: str, system: str, leaderboards: list[Leaderboard], is_pal: bool = False
 ) -> Leaderboard:
     """Find the only leaderboard whose rules are those of the TAS.
 
     An ambiguous goal is refused: comparing a TAS with runs of another
     subcategory would corrupt the label the model learns.
     """
-    goal_rules = _rules(goal)
+    goal_rules = _rules(GAME_BREAKING_GLITCH.sub("", goal.lower()))
     candidates = [
         leaderboard
         for leaderboard in leaderboards
         if _accepts(leaderboard, system)
+        and _is_from_region(leaderboard, is_pal)
         and _rules(leaderboard.category) <= goal_rules <= _all_rules(leaderboard)
     ]
     exact_candidates = [
@@ -65,13 +69,18 @@ def _accepts(leaderboard: Leaderboard, system: str) -> bool:
     return not platforms or not platforms.isdisjoint(named_platforms(system))
 
 
+def _is_from_region(leaderboard: Leaderboard, is_pal: bool) -> bool:
+    regions = {region.lower() for region in REGION.findall(leaderboard.name)}
+    return not regions or ("pal" if is_pal else "ntsc") in regions
+
+
 def _all_rules(leaderboard: Leaderboard) -> frozenset[str]:
     return _rules(f"{leaderboard.category} {leaderboard.subcategory}")
 
 
 def _rules(text: str) -> frozenset[str]:
     """Playing alone and beating the game any way are implied, thus not rules."""
-    rules = without_platforms(text.lower())
+    rules = REGION.sub("", without_platforms(text.lower()))
     rules = BEAT_THE_GAME.sub("", SOLO.sub("", rules))
     rules = COOP.sub("coop", rules)
     return frozenset(re.findall(r"[a-z0-9]+", rules)) - UNRESTRICTED_WORDS

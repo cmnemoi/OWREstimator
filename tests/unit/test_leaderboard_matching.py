@@ -76,3 +76,24 @@ def test_tas_is_compared_with_runs_on_its_own_platform() -> None:
 def test_goal_absent_from_leaderboards_is_unknown() -> None:
     with pytest.raises(UnknownGoal):
         find_leaderboard("pacifist", "NES", [WARPLESS, WITH_WARPS, HUNDRED_PERCENT])
+
+
+@pytest.mark.parametrize("goal", ["game end glitch", "warp glitch", "Save glitch"])
+def test_tas_breaking_the_game_is_an_any_percent(goal: str) -> None:
+    any_percent = Leaderboard("any", "Any%", "", {})
+
+    assert find_leaderboard(goal, "NES", [any_percent, HUNDRED_PERCENT]) == any_percent
+
+
+@pytest.mark.parametrize("goal", ["no warp glitch", "glitchless"])
+def test_tas_refusing_a_glitch_is_not_an_any_percent(goal: str) -> None:
+    with pytest.raises(UnknownGoal):
+        find_leaderboard(goal, "NES", [Leaderboard("any", "Any%", "", {})])
+
+
+def test_tas_is_compared_with_runs_of_its_own_region() -> None:
+    ntsc = Leaderboard("any", "Any%", "NTSC", {"region": "ntsc"})
+    pal = Leaderboard("any", "Any%", "PAL", {"region": "pal"})
+
+    assert find_leaderboard("baseline", "NES", [ntsc, pal], is_pal=False) == ntsc
+    assert find_leaderboard("baseline", "NES", [ntsc, pal], is_pal=True) == pal
