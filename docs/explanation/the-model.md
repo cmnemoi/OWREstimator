@@ -10,7 +10,19 @@ This has a cost. The model only sees games that attracted a TAS author, and a TA
 
 The model predicts which share of the record the TAS takes, such as 0.94. Multiplying it by the record gives the time.
 
-Two reasons for this. A share makes a 2-minute game comparable with a 10-hour one. It can also be capped at 1, so the app never announces a limit slower than the record. The 2021 model did, for 8% of the TASes it was tested on.
+Why not predict the time itself? I tried, with the same algorithm and features, on 8 cross-validations:
+
+| Prediction | Mean error | Median error | Slower than the record |
+|---|---|---|---|
+| **Share of the record** | **289 s** | **8.5%** | **never** |
+| Time | 411 s | 10.2% | 2.9% of the predictions |
+| Time, with 500 deeper trees instead of 80 | 307 s | 10.0% | 1.5% of the predictions |
+
+The time of a TAS is close to the record, and a decision tree is bad at learning that: it answers by steps, such as "54 minutes for every record between 50 and 60". Predicting a share gives it this proportion for free, and leaves it one question: how much room is left?
+
+A share also makes a 2-minute game count as much as a 10-hour one. In seconds, a 5% error on the long game weighs 300 times more. And capping the share at 1 is enough to never announce a limit slower than the record.
+
+`mise run experiments` reproduces this table, with the candidates `predict_the_time` and `predict_the_time_with_more_trees`.
 
 ## Three features
 

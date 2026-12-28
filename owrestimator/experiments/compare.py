@@ -56,19 +56,23 @@ def compare(
 def _repeated_errors(
     build_model: BuildModel, dataset: pd.DataFrame, nb_of_repeats: int
 ) -> pd.DataFrame:
-    metrics = [
-        measure(
-            dataset["tas_time"],
-            cross_validated_predictions(build_model, dataset, seed=seed),
-        )
+    repeats = [
+        cross_validated_predictions(build_model, dataset, seed=seed)
         for seed in range(nb_of_repeats)
     ]
-    return pd.DataFrame(metrics)[ERRORS]
+    errors = pd.DataFrame(
+        measure(dataset["tas_time"], predictions) for predictions in repeats
+    )[ERRORS]
+    return errors.assign(
+        slower_than_record=[
+            (predictions > dataset["wr_time"]).mean() for predictions in repeats
+        ]
+    )
 
 
 def _summarize(errors: pd.DataFrame, deployed: pd.DataFrame) -> dict[str, float]:
     means = errors.mean()
-    wins = (errors < deployed).mean().add_prefix("wins_on_")
+    wins = (errors[ERRORS] < deployed[ERRORS]).mean().add_prefix("wins_on_")
     return {str(name): float(value) for name, value in (*means.items(), *wins.items())}
 
 
@@ -78,6 +82,7 @@ def _describe(model: ImprovementRegressor) -> dict[str, Any]:
     return {
         "features": ", ".join(model.get_features()),
         "regressor": type(regressor).__name__,
+        "model": type(model).__name__,
         **regressor.get_params(),
     }
 

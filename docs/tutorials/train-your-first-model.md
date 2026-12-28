@@ -57,13 +57,13 @@ Then add it at the end of `CANDIDATES`:
 mise run experiments
 ```
 
-In about a minute, you get one line per model. Here are three of them:
+In a minute or two, you get one line per model. Here are three of them:
 
 ```
-                 mean_absolute_error  median_relative_error  wins_on_mean_absolute_error  wins_on_median_relative_error
-deployed                    288.5389                 0.0851                        0.000                          0.000
-median_baseline             351.4780                 0.0994                        0.000                          0.000
-shallow_trees               304.1839                 0.0863                        0.000                          0.125
+                 mean_absolute_error  median_relative_error  slower_than_record  wins_on_mean_absolute_error  wins_on_median_relative_error
+deployed                    288.5389                 0.0851              0.0000                        0.000                          0.000
+median_baseline             351.4780                 0.0994              0.0000                        0.000                          0.000
+shallow_trees               304.1839                 0.0863              0.0000                        0.000                          0.125
 ```
 
 The command tested each model on 8 different splits of the games. Your model lost all 8 on the mean error, and won one of them on the median error. A tree with one question cannot combine two facts, such as a long game with few runs.

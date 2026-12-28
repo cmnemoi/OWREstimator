@@ -14,7 +14,8 @@ def runs(tmp_path: Path) -> pd.DataFrame:
     World(tmp_path).publish(100)
     mlflow.set_tracking_uri(f"sqlite:///{tmp_path / 'mlflow.db'}")
     compared = {
-        name: CANDIDATES[name] for name in (DEPLOYED, "median_baseline", "linear")
+        name: CANDIDATES[name]
+        for name in (DEPLOYED, "median_baseline", "linear", "predict_the_time")
     }
 
     compare(tmp_path / "data/collected_tas.jsonl", compared, nb_of_repeats=2)
@@ -25,7 +26,12 @@ def runs(tmp_path: Path) -> pd.DataFrame:
 
 
 def test_every_candidate_is_tracked_with_its_errors(runs: pd.DataFrame) -> None:
-    assert set(runs.index) == {DEPLOYED, "median_baseline", "linear"}
+    assert set(runs.index) == {
+        DEPLOYED,
+        "median_baseline",
+        "linear",
+        "predict_the_time",
+    }
     errors = runs["metrics.mean_absolute_error"]
     assert errors[DEPLOYED] < errors["median_baseline"]
 
@@ -46,3 +52,12 @@ def test_a_candidate_is_compared_with_the_deployed_model(runs: pd.DataFrame) -> 
 
     assert wins["median_baseline"] == 0
     assert wins[DEPLOYED] == 0
+
+
+def test_only_predicting_a_share_guarantees_a_limit_faster_than_the_record(
+    runs: pd.DataFrame,
+) -> None:
+    slower = runs["metrics.slower_than_record"]
+
+    assert slower[DEPLOYED] == 0
+    assert slower["predict_the_time"] > 0

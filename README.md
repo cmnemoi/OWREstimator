@@ -40,7 +40,7 @@ mise run app
 mise run hooks        # once per clone: format on commit, mise run ci on push
 mise run test         # mise run ci adds the format and lint checks
 mise run retrain      # train the model on data/collected_tas.jsonl
-mise run experiments  # compare the model with 7 others, tracked in MLflow
+mise run experiments  # compare the model with 9 others, tracked in MLflow
 ```
 
 ## Keeping the model up to date

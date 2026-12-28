@@ -56,3 +56,4 @@ The CSV files in `data/` belong to the 2021 version. Nothing reads them except t
 |---|---|
 | `mean_absolute_error` | Average gap between the prediction and the TAS, in seconds. Long games weigh more |
 | `median_relative_error` | Half of the predictions are closer than this, as a share of the TAS time |
+| `slower_than_record` | Share of the predictions slower than the record, thus certainly wrong. Only in the experiments |
