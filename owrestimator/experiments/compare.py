@@ -2,25 +2,22 @@
 
 import argparse
 import hashlib
-import os
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
-
-os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")
 import mlflow
+import pandas as pd
 
 from owrestimator.collection.collection_log import CollectionLog
 from owrestimator.experiments.candidates import CANDIDATES, DEPLOYED
+from owrestimator.experiments.tracking import use_local_store_by_default
 from owrestimator.training.dataset import build_dataset
 from owrestimator.training.evaluation import cross_validated_predictions, measure
 from owrestimator.training.model import ImprovementRegressor
 
 EXPERIMENT = "best-possible-time"
-LOCAL_STORE = "sqlite:///mlflow.db"
 ERRORS = ["mean_absolute_error", "median_relative_error"]
 
 BuildModel = Callable[[], ImprovementRegressor]
@@ -101,8 +98,7 @@ def main() -> None:
     parser.add_argument("--data", type=Path, default=Path("data/collected_tas.jsonl"))
     parser.add_argument("--repeats", type=int, default=8)
     arguments = parser.parse_args()
-    if "MLFLOW_TRACKING_URI" not in os.environ:
-        mlflow.set_tracking_uri(LOCAL_STORE)
+    use_local_store_by_default()
     print(compare(arguments.data, CANDIDATES, arguments.repeats).round(4).to_string())
 
 

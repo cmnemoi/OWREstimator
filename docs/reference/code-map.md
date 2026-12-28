@@ -19,7 +19,7 @@ flowchart LR
 | `owrestimator/training` | Builds the dataset, evaluates the model, trains it |
 | `owrestimator/monitoring` | Drift tests and backtest |
 | `owrestimator/pipeline.py` | Monitors, then retrains if needed |
-| `owrestimator/experiments` | Candidate models, tracked with MLflow |
+| `owrestimator/experiments` | Candidate models and history of the retrainings, tracked with MLflow |
 | `owrestimator/app` | The Streamlit app |
 | `tests/unit`, `tests/integration` | The tests |
 | `notebooks` | The 2021 analysis, kept as an archive |

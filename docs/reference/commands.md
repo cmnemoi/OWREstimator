@@ -15,7 +15,8 @@
 | `mise run pipeline` | Monitors the model, and retrains it after 30 changes |
 | `mise run backtest` | Replays the model at the start of each year |
 | `mise run experiments` | Compares the candidate models |
-| `mise run experiments-ui` | Serves the experiments on http://localhost:5000/#/experiments/1/runs |
+| `mise run history` | Adds the committed retrainings to MLflow |
+| `mise run experiments-ui` | Serves the experiments and the retrainings on http://localhost:5000 |
 
 ## Options
 
@@ -39,4 +40,4 @@
 
 | Variable | Used by | |
 |---|---|---|
-| `MLFLOW_TRACKING_URI` | `experiments` | Where to store the runs, instead of `mlflow.db` |
+| `MLFLOW_TRACKING_URI` | `experiments`, `history` | Where to store the runs, instead of `mlflow.db` |

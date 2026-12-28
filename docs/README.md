@@ -8,6 +8,7 @@ Organised after [Diátaxis](https://diataxis.fr): pick the section that matches 
 **How-to guides**: get a task done.
 - [Collect the data](how-to/collect-the-data.md)
 - [Try another model](how-to/try-another-model.md)
+- [See how the model has progressed](how-to/see-the-progression.md)
 - [Deploy a model, or roll it back](how-to/deploy-a-model.md)
 - [Run the monthly retraining](how-to/run-the-monthly-retraining.md)
 
