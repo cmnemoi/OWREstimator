@@ -25,6 +25,7 @@
 | `collect` | `--output` | `data/collected_tas.jsonl` | File to complete |
 | | `--limit` | none | Number of new TASes to collect |
 | | `--refresh` | off | Also update the records collected at least a week ago |
+| | `--max-refresh-minutes` | none | Time after which `--refresh` leaves the other records for the next time |
 | | `--retry-rejected` | off | Try again to find the leaderboard of the rejected TASes |
 | | `--contact` | none | URL or email added to the user agent |
 | `retrain` | `--data` | `data/collected_tas.jsonl` | Collected TASes |

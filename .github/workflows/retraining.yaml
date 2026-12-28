@@ -36,14 +36,23 @@ jobs:
           path: ~/.cache/uv
           key: uv-${{ runner.os }}-${{ github.job }}-${{ hashFiles('uv.lock') }}
       - name: Collect new TASes and world records
+        id: collect
         if: github.event_name == 'schedule' || inputs.collect
+        # What was collected before a failure is still worth a pull request.
+        continue-on-error: true
+        timeout-minutes: 330
         run: >
-          mise run collect --refresh
+          mise run collect --refresh --max-refresh-minutes 210
           --contact "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
       - name: Monitor and retrain
+        env:
+          COLLECTION: ${{ steps.collect.outcome }}
         run: |
           set -o pipefail
           mise run pipeline | tee summary.md
+          if [ "$COLLECTION" = failure ]; then
+            echo "> The collection stopped before the end: read its logs." >> summary.md
+          fi
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Open a pull request
         env:

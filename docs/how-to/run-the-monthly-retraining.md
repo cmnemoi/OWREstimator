@@ -2,6 +2,8 @@
 
 The [Retraining workflow](../../.github/workflows/retraining.yaml) starts on the 3rd of each month at 03:17 UTC. It refreshes the data, runs the pipeline and opens a pull request.
 
+GitHub stops a job after 6 hours, so the refresh stops after 3 and a half. It starts with the oldest records: those left out come first the next month. If a site fails, the workflow continues with what it collected and says so in the pull request.
+
 ## Set it up
 
 In the repository, open *Settings › Actions › General* and tick *Allow GitHub Actions to create and approve pull requests*. Without it, the last step fails.

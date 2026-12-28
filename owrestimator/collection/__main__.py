@@ -1,22 +1,17 @@
 import argparse
 import logging
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date
 from itertools import islice
 from pathlib import Path
 
 from owrestimator.collection import speedrun_com, tasvideos
-from owrestimator.collection.collect import (
-    GetWorldRecord,
-    collect_training_example,
-    needs_refresh,
-    refresh_world_record,
-)
+from owrestimator.collection.collect import collect_training_example
 from owrestimator.collection.collection_log import CollectionLog
 from owrestimator.collection.polite_client import PoliteClient
+from owrestimator.collection.refresh import DAYS_BEFORE_REFRESH, refresh_world_records
 
 CACHE_DIRECTORY = Path(".cache/collection")
-DAYS_BEFORE_REFRESH = 7
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +40,12 @@ def main() -> None:
     log = CollectionLog(arguments.output)
     today = date.today().isoformat()
     if arguments.refresh:
-        _refresh_world_records(log, today, speedruns.get_world_record)
+        refresh_world_records(
+            log,
+            today,
+            speedruns.get_world_record,
+            max_seconds=arguments.max_refresh_minutes * 60,
+        )
     known_ids = log.accepted_ids() if arguments.retry_rejected else log.collected_ids()
     new_publications = (
         publication
@@ -70,18 +70,6 @@ def main() -> None:
     logger.info("Outcomes: %s", dict(outcomes))
 
 
-def _refresh_world_records(
-    log: CollectionLog, today: str, get_world_record: GetWorldRecord
-) -> None:
-    oldest_fresh_day = date.fromisoformat(today) - timedelta(days=DAYS_BEFORE_REFRESH)
-    for example in log.examples():
-        if not needs_refresh(example, str(oldest_fresh_day)):
-            continue
-        refreshed = refresh_world_record(example, today, get_world_record)
-        log.append(refreshed)
-        logger.info("%s: %s -> %s", example.game, example.wr_time, refreshed.wr_time)
-
-
 def _parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Collect TAS and world record times.")
     parser.add_argument("--output", type=Path, default=Path("data/collected_tas.jsonl"))
@@ -89,7 +77,13 @@ def _parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--refresh",
         action="store_true",
-        help="also update the world records collected more than a week ago",
+        help=f"also update the records collected {DAYS_BEFORE_REFRESH} days ago or more",
+    )
+    parser.add_argument(
+        "--max-refresh-minutes",
+        type=float,
+        default=float("inf"),
+        help="leave the most recent records for the next refresh after this time",
     )
     parser.add_argument(
         "--retry-rejected",
