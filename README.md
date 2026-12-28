@@ -51,6 +51,12 @@ The monitoring page of the app shows where things stand:
 
 <img src="docs/images/monitoring.png" alt="The monitoring page: training date, error, new TASes, improved records and drift tests" width="560">
 
+## Documentation
+
+- [Train your first model](docs/tutorials/train-your-first-model.md): a tutorial to discover the project
+- [How the model predicts a limit](docs/explanation/the-model.md), and what it cannot do
+- [Everything else](docs/README.md): how-to guides, reference and explanations
+
 ## Background
 
 I made the first version in 2021, as a student. I rebuilt it in 2026 to practise running a model in production, with [Made With ML](https://madewithml.com/) as a guide. The original analysis is still in [notebooks](notebooks).
