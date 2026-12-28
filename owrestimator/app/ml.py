@@ -1,13 +1,24 @@
 from pathlib import Path
 from typing import Callable
 
+import pandas as pd
 from joblib import load
 
-from owrestimator.app.speedrun_com_gateway import GameCategoryWorldRecord
+from owrestimator.collection.collect import WorldRecord
+from owrestimator.training.dataset import runner_up_gap
+from owrestimator.training.retrain import MODEL_FILE
 
-PredictFunction = Callable[[GameCategoryWorldRecord], float]
+MODELS = Path("models")
+
+PredictFunction = Callable[[WorldRecord], float]
 
 
-def predict_tas_time_from_wr(category_world_record: GameCategoryWorldRecord) -> float:
-    model = load(Path("bin/time_prediction.joblib"))
-    return model.predict(category_world_record.to_dataframe())[0]
+def predict_tas_time_from_wr(world_record: WorldRecord) -> float:
+    leaderboard = pd.DataFrame(
+        {
+            "wr_time": [world_record.time],
+            "nb_of_runs": [world_record.nb_of_runs],
+            "runner_up_gap": [runner_up_gap(world_record.run_times)],
+        }
+    )
+    return float(load(MODELS / MODEL_FILE).predict(leaderboard)[0])

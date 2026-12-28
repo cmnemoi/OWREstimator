@@ -1,0 +1,38 @@
+{
+  "dataset": {
+    "sha256": "f9c995a36458e8a0e6aaf27f6edd87f13b8ede88157b7d44bed87d329ff6c31e",
+    "size": 1046
+  },
+  "model": {
+    "size": 1046,
+    "mean_absolute_error": 280.83982708447076,
+    "median_relative_error": 0.08659046807101142
+  },
+  "baseline": {
+    "size": 1046,
+    "mean_absolute_error": 352.5803563966915,
+    "median_relative_error": 0.10085752791183328
+  },
+  "model_by_popularity": {
+    "1-3 runs": {
+      "size": 344,
+      "mean_absolute_error": 513.6937415027144,
+      "median_relative_error": 0.16200906230818624
+    },
+    "4-7 runs": {
+      "size": 248,
+      "mean_absolute_error": 198.57096633987925,
+      "median_relative_error": 0.09389178116648073
+    },
+    "8-19 runs": {
+      "size": 239,
+      "mean_absolute_error": 145.22247459222174,
+      "median_relative_error": 0.07052103287259001
+    },
+    "20+ runs": {
+      "size": 215,
+      "mean_absolute_error": 153.92577197019392,
+      "median_relative_error": 0.0480230558886056
+    }
+  }
+}

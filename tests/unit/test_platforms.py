@@ -1,0 +1,31 @@
+import pytest
+
+from owrestimator.collection.platforms import named_platforms, without_platforms
+
+
+@pytest.mark.parametrize(
+    "text, system",
+    [
+        ("Bubble Bobble (NES)", "NES"),
+        ("Nintendo Entertainment System", "NES"),
+        ("Super Nintendo Entertainment System", "SNES"),
+        ("Sega Mega Drive", "Genesis"),
+        ("Beavis And Butt-Head (Gen)", "Genesis"),
+        ("Game Boy Advance", "GBA"),
+        ("Metal Gear MSX", "MSX"),
+        ("Famicom Disk System", "FDS"),
+        ("PC", "DOS"),
+        ("SFC", "SNES"),
+        ("Commodore 64", "C64"),
+    ],
+)
+def test_platform_is_recognized_whatever_its_name(text: str, system: str) -> None:
+    assert named_platforms(text) == named_platforms(system) != frozenset()
+
+
+def test_text_without_platform() -> None:
+    assert named_platforms("Easy No%") == frozenset()
+
+
+def test_platforms_can_be_removed_from_a_text() -> None:
+    assert without_platforms("Easy No% Genesis").strip() == "Easy No%"

@@ -1,13 +1,19 @@
 from owrestimator.app.ml import predict_tas_time_from_wr
-from owrestimator.app.speedrun_com_gateway import GameCategoryWorldRecord
+from owrestimator.collection.collect import WorldRecord
 
 
-def test_predict_tas_time_from_wr() -> None:
-    assert (
-        predict_tas_time_from_wr(
-            GameCategoryWorldRecord(
-                105.967, 8, 101, "http://www.speedrun.com/deadcells/run/mrd451dz"
-            )
-        )
-        == 135.5705950429265
-    )
+def world_record(*run_times: float) -> WorldRecord:
+    return WorldRecord(run_times[0], len(run_times), list(run_times), [], "https://run")
+
+
+def test_deployed_model_predicts_a_time_faster_than_the_record() -> None:
+    prediction = predict_tas_time_from_wr(world_record(100.0, 101.0, 130.0))
+
+    assert 50 < prediction < 100
+
+
+def test_fought_record_is_closer_to_its_limit() -> None:
+    fought = predict_tas_time_from_wr(world_record(100.0, 100.1, 100.2))
+    unfought = predict_tas_time_from_wr(world_record(100.0, 180.0, 200.0))
+
+    assert unfought < fought

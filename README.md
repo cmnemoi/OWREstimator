@@ -1,88 +1,64 @@
-# TAS Predictor : Project Overview
+# TAS Predictor
 
 [![Continous Integration](https://github.com/cmnemoi/OWREstimator/actions/workflows/ci.yaml/badge.svg)](https://github.com/cmnemoi/OWREstimator/actions/workflows/ci.yaml)
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://taspredictor.streamlit.app/)
 
-An app allowing you to predict the best possible time for a game speedrun. 
+How fast can a speedrun get? This app predicts the best possible time of any [speedrun.com](https://www.speedrun.com) leaderboard, by learning from tool-assisted speedruns (TASes), which play games close to perfectly.
 
-* Created a web app that estimates the best possible time of a speedrun (MAE ~ 388 seconds).
-* Extracted 3800+ game runs from [Speedrun.com](https://speedrun.com) using its [API](https://github.com/speedruncomorg/api) and Python.
-* Scrapped 2000+ game runs from [TASvideos](http://tasvideos.org) using Beautiful Soup and Python.
-* Engineering features from the time of the world records, number of runners and released year for each game put on Python, Libre Office Calc/Excel and Streamlit.
-* Optimized linear, lasso, ridge, random forest, gradient boost regressor using GridSearchCV to find the best model.
-* Built a web app using Streamlit.
+It started in 2021 as a student project and was rebuilt in 2026 as a monitored product, organised after [Made With ML](https://madewithml.com/).
+
+# Results
+On 477 TASes published since May 2021, which none of these models had seen:
+
+| Model | Mean absolute error | Median relative error | Slower than the record |
+|---|---|---|---|
+| 2021 model | 389 s | 13.2% | 9% of predictions |
+| Median improvement (baseline) | 381 s | **9.9%** | never |
+| Current method, trained on TASes older than May 2021 | **297 s** | 10.1% | never |
+
+The deployed model learns from 1046 TASes. Cross-validated on games it never saw, it has a mean absolute error of 281 s (baseline: 353 s) and a median relative error of 8.7% (baseline: 10.1%).
+
+What it does not do well: leaderboards of 1 to 3 runs, with a median relative error of 16%, against 5% above 20 runs.
+
+# How it works
+ * **Label**: the time of the current TAS, compared with the record of its own subcategory. TASes slower than the record are left out, since they are not a limit, and so are those ending the game with a glitch that runners may ban.
+ * **Target**: the share of the record that the TAS takes, bounded so that a prediction is never slower than the record.
+ * **Features**: the time of the record, the number of runs, and the gap between the two best runs. Release year, platform, age of the record and recent activity were tried and brought no clear gain.
+ * **Limit of the data**: only games with a TAS are learned from, and about one TAS out of five ends up in the training set. Most others have no leaderboard with the same rules.
 
 # Run it
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://taspredictor.streamlit.app/)
-## Locally
- * `git clone https://github.com/cmnemoi/OWREstimator.git && cd OWREstimator`
- * `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
- * `streamlit run owrestimator/app/main.py`
+```bash
+uv sync --locked
+```
+```bash
+uv run streamlit run owrestimator/app/main.py
+```
 
-# Code and ressources used
-**Python version 3.10**
- 
-**Packages:** pandas, numpy, sklearn, matplotlib, seaborn, beautiful soup, flask, streamlit, joblib
- 
-**Libraries** : [Python library for speedrun.com API](https://github.com/blha303/srcomapi)
- 
-**Scraper Repository:** https://github.com/kaparker/tutorials/blob/master/pythonscraper/websitescrapefasttrack.py
- 
-**Scraper Article:** https://blog.lesjeudis.com/web-scraping-avec-python (french)
- 
-**Flask Productionization:** https://www.analyticsvidhya.com/blog/2020/04/how-to-deploy-machine-learning-model-flask/
+# Retraining
+ * `make collect` compares each current TAS with the real-time record of its own subcategory and appends the result to `data/collected_tas.jsonl`. It can be interrupted and resumed. Rejected TASes are logged with the reason.
+ * `make retrain` validates the data, cross-validates the model, and only saves it in `models/` if it beats the baseline.
+ * `make pipeline` chains monitoring and retraining. It is what runs every month.
 
-# Data collection
-## Web scrapping 
-Tweaked the web scrapper above to scrape 2000+ games from tasvideos.org. With each game the following :
- * Time of the best TAS
- * Emulator the TAS has been made with
-## Speedrun.com API
-Used the python library to use speedrun.com API (above) and extract 3800+ runs with the following :
- * game name
- * category
- * platform
- * engine the game has been made with
- * developpers
- * publishers
- * released year
- * number of runners for each game
+The collection never hurries the sites: one request at a time, 60 s apart on TASVideos (its `Crawl-delay`) and 10 s apart on speedrun.com. It halves its pace each time a site finds it too fast, backs off exponentially with jitter, obeys `Retry-After`, caches responses for a week, and stops when a site refuses it or stays unavailable. It identifies itself as `OWREstimator-scraper`; add a contact with `uv run python -m owrestimator.collection --contact <url or email>`, and try it first with `--limit 10`.
 
-# Data cleaning
-After scraping the data, I needed to clean it up so that it was usable for our model. I made the following changes and created the following variables:
- * put the game and category in the same column
- * calculate the age of game from released year
- * removed runs with WR better than collected TAS time
- * created a variable to control outliers : time_difference
-   * removed outliers for runs with time_difference > 20
- * added columns coding age and number of runners for each game to categorical variables
+Both sites restrict AI uses in their robots.txt (speedrun.com: `ai-train=no`). Ask for their agreement before a full collection.
 
-# EDA
-It revealed that number of runners were a key feature to predict the best possible time.
-![graph](https://cdn.discordapp.com/attachments/398531071966445579/859544053326807070/time_vs_tas_-_popularity.png)
+# Monitoring
+World records fall far more often than TASes are published, so `make pipeline` watches both:
 
-# Model building
-First, I transformed the categorical variables into dummy variables. I also split the data into train and tests sets with a test size of 30% (studies shows the best repartition is somewhere near that).
- 
-I tried different models :
- * Simple linear regression 
- * Multiple linear regression
- * Multiple linear regression with significative feautres (p-values < 0.2 on linear regressions)
- * Lasso Regression
- * Ridge Regression
- * Random Forest Regressor
- * Gradient Boost Regressor
+ * **Beaten predictions**: a record faster than the best possible time predicted at training proves the model wrong. The opposite proves nothing: only TASes measure the error.
+ * **Data drift**: do the leaderboards of today still look like the training set?
+ * **Target drift**: do TASes still take the same share of the world record?
+ * **Concept drift**: are the errors of the deployed model on new TASes larger than at training?
 
-# Model performance
-The best model was the Gradient Boost Regressor with a MAE of ~388 seconds on test set.
+Drifts are Kolmogorov-Smirnov tests, which raise an alert when `p < 0.01` and the distance is at least 0.1, and need at least 30 examples. The model is retrained after 30 changes (new TASes and improved records), which happens about every 6 weeks.
 
-# Productionization
-In this step, I built a flask API web app prototype using the relevant link in reference on a local webserver. The prototype allows the user to type the name of the game, choose the category and returns the link of the world record, its time and the estimated best time.
- 
-A Streamlit app is also available.
+`make backtest` replays the model at the start of each year since 2016, from the dates of the runs, and counts the predictions beaten since. It is approximate: a leaderboard only keeps the best run of each player.
 
-![Imgur](https://imgur.com/Fw1WrHB.png)
- 
+The Monitoring page of the app shows these signals, the error by leaderboard size and the outcome of the collection.
+
+The `Retraining` workflow collects the new TASes and refreshes the world records every month, runs the pipeline and opens a pull request that compares the deployed model with the new one. Merging it deploys the new model. The monthly run is off until the repository variable `COLLECTION_ENABLED` is `true`, and it needs the setting "Allow GitHub Actions to create and approve pull requests".
+
 # Code quality
 - The code is formatted with [Ruff](https://github.com/charliermarsh/ruff).
 - The code is linted with [Ruff](https://github.com/charliermarsh/ruff).

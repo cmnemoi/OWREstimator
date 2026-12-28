@@ -1,46 +1,69 @@
-import os
-import sys
+import tempfile
+from pathlib import Path
 
 import streamlit as st
-from back import predict_tas_time
 
-from owrestimator.app.speedrun_com_gateway import get_game_categories
+from owrestimator.app.back import predict_tas_time
+from owrestimator.collection.polite_client import (
+    CollectionRefused,
+    PoliteClient,
+    ServiceUnavailable,
+)
+from owrestimator.collection.speedrun_com import BASE_URL, SpeedrunCom
+
+ONE_HOUR_IN_SECONDS = 3600
+
+
+@st.cache_resource
+def get_speedrun_com() -> SpeedrunCom:
+    """Shared by every visitor, so that they respect the rate limit together."""
+    return SpeedrunCom(
+        PoliteClient(
+            BASE_URL,
+            seconds_between_requests=1,
+            user_agent="OWREstimator",
+            cache_directory=Path(tempfile.gettempdir()) / "owrestimator",
+            cache_lifetime=ONE_HOUR_IN_SECONDS,
+            max_wait=5,
+        )
+    )
+
+
+def show_predictor() -> None:
+    speedrun_com = get_speedrun_com()
+    name = st.text_input("Type a game:")
+    if not name:
+        return
+
+    games = {game.name: game for game in speedrun_com.search_games(name)}
+    if not games:
+        st.error("Your game has not been found. Try to look for typos.")
+        return
+    game = games[st.selectbox("Game:", list(games))]
+
+    leaderboards = {board.name: board for board in game.leaderboards}
+    if not leaderboards:
+        st.error("This game doesn't have any full-game category.")
+        return
+    leaderboard = leaderboards[st.selectbox("Category:", list(leaderboards))]
+
+    prediction = predict_tas_time(game, leaderboard, speedrun_com.get_world_record)
+    if prediction is None:
+        st.error("This category doesn't have any real-time run to learn from.")
+        return
+    record_column, prediction_column = st.columns(2)
+    record_column.metric("World record", prediction.WR_time)
+    record_column.markdown(f"[Watch the run]({prediction.WR_link})")
+    prediction_column.metric("Best possible time", prediction.predicted_time)
+
 
 st.title("TAS Predictor")
 st.header("Predict the best possible times of your favorite speedgame.")
-st.write("""Your speedgame don't have TASes ? Do you want to know how fast this goofy extension category can be ?
- 
-This machine learning-driven app will give you answers.""")
-
-game_form = st.form("game_form")
-game = game_form.text_input("Type a game :")
-game_submitted = game_form.form_submit_button("Get best possible times !")
-if game_submitted:
-    try:
-        categories = get_game_categories(game)
-    except IndexError:
-        st.error("Your game has not been found. Try to look for typos.")
-        sys.exit("Your game has not been found. Try to look for typos.")
-    for category in categories:
-        try:
-            world_record_predicton = predict_tas_time(game, category)
-            st.subheader(category + ":")
-            (
-                """
-            [Link to world record]("""
-                + world_record_predicton.WR_link
-                + """) (time : """
-                + world_record_predicton.WR_time
-                + """)
-         
-            **The best possible time is :** """
-                + world_record_predicton.predicted_time
-            )
-        except IndexError:
-            st.error(
-                category
-                + " category doesn't have any runs so we can't calculate the best time."
-            )
-        except AttributeError as e:
-            st.error("Something went wrong. Please try again : " + str(e) + os.getcwd())
-            sys.exit()
+st.write(
+    "Your speedgame doesn't have a TAS? Do you want to know how fast this goofy "
+    "category extension can be? This machine learning app gives you an answer."
+)
+try:
+    show_predictor()
+except (ServiceUnavailable, CollectionRefused):
+    st.error("speedrun.com is not available right now. Please try again later.")

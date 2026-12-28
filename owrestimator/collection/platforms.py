@@ -1,0 +1,61 @@
+import re
+
+ALIASES = {
+    "nes": ["nes", "famicom", "nintendo entertainment system"],
+    "snes": [
+        "snes",
+        "sfc",
+        "super nes",
+        "super nintendo",
+        "super famicom",
+        "super nintendo entertainment system",
+    ],
+    "n64": ["n64", "nintendo 64"],
+    "gc": ["gc", "gcn", "gamecube", "nintendo gamecube"],
+    "wii": ["wii"],
+    "gb": ["gb", "game boy"],
+    "gbc": ["gbc", "game boy color"],
+    "gba": ["gba", "game boy advance"],
+    "ds": ["ds", "nds", "nintendo ds"],
+    "genesis": [
+        "gen",
+        "genesis",
+        "sega genesis",
+        "mega drive",
+        "sega mega drive",
+        "megadrive",
+    ],
+    "sms": ["sms", "master system", "sega master system"],
+    "gg": ["gg", "game gear", "sega game gear"],
+    "segacd": ["segacd", "sega cd", "mega cd", "mega-cd"],
+    "saturn": ["saturn", "sega saturn"],
+    "psx": ["psx", "ps1", "playstation"],
+    "ps2": ["ps2", "playstation 2"],
+    "pce": ["pce", "pc engine", "turbografx-16", "tg16"],
+    "arcade": ["arcade"],
+    "dos": ["dos", "ms-dos", "pc"],
+    "fds": ["fds", "famicom disk system"],
+    "msx": ["msx"],
+    "c64": ["c64", "commodore 64"],
+    "a2600": ["a2600", "atari 2600"],
+}
+PLATFORM_BY_ALIAS = {
+    alias: platform for platform, aliases in ALIASES.items() for alias in aliases
+}
+# Longest first, so that "game boy" does not hide "game boy advance".
+ANY_ALIAS = re.compile(
+    r"\b("
+    + "|".join(re.escape(a) for a in sorted(PLATFORM_BY_ALIAS, key=len, reverse=True))
+    + r")\b",
+    re.IGNORECASE,
+)
+
+
+def named_platforms(text: str) -> frozenset[str]:
+    return frozenset(
+        PLATFORM_BY_ALIAS[alias.lower()] for alias in ANY_ALIAS.findall(text)
+    )
+
+
+def without_platforms(text: str) -> str:
+    return ANY_ALIAS.sub("", text)

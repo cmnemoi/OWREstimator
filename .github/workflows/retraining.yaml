@@ -1,0 +1,65 @@
+name: Retraining
+
+on:
+  schedule:
+    - cron: "17 3 3 * *"
+  workflow_dispatch:
+    inputs:
+      collect:
+        description: "Collect the new TASes and world records first (takes hours)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: retraining
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  retrain:
+    name: Monitor and retrain
+    # The monthly run waits for the agreement of the collected sites.
+    if: github.event_name == 'workflow_dispatch' || vars.COLLECTION_ENABLED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332
+        name: Checkout
+      - name: Install uv
+        uses: astral-sh/setup-uv@a7e15805d229f8677c5ddf08590a8cb972658599
+        with:
+          cache-dependency-glob: "uv.lock"
+          enable-cache: true
+          version: "0.5.1"
+      - name: Set up Python
+        uses: actions/setup-python@39cd14951b08e74b54015e9e001cdefcf80e669f
+        with:
+          python-version-file: ".python-version"
+      - name: Install dependencies
+        run: uv sync --locked --no-group dev
+      - name: Collect new TASes and world records
+        if: github.event_name == 'schedule' || inputs.collect
+        run: >
+          uv run python -m owrestimator.collection --refresh
+          --contact "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+      - name: Monitor and retrain
+        run: |
+          set -o pipefail
+          uv run python -m owrestimator.pipeline | tee summary.md
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: retraining/${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$BRANCH"
+          git add data/collected_tas.jsonl models
+          git commit --message "chore: monitor and retrain the model"
+          git push origin "$BRANCH"
+          gh pr create --base "$GITHUB_REF_NAME" --head "$BRANCH" \
+            --title "Monitor and retrain the model" --body-file summary.md

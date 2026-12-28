@@ -22,9 +22,18 @@ setup-git-hooks:
 	git config core.hooksPath hooks
 
 test:
-	uv run pytest -v --cov=src --cov-report=xml
+	uv run pytest -v --cov=owrestimator --cov-report=xml
 
-train:
-	uv run python owrestimator/training/train.py
+collect:
+	uv run python -m owrestimator.collection
 
-.PHONY: all check check-format check-lint install lint test setup-git-hooks
+backtest:
+	uv run python -m owrestimator.monitoring.backtest
+
+pipeline:
+	uv run python -m owrestimator.pipeline
+
+retrain:
+	uv run python -m owrestimator.training.retrain
+
+.PHONY: all backtest check check-format check-lint collect install lint pipeline retrain test setup-git-hooks

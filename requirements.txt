@@ -14,15 +14,10 @@ attrs==24.2.0 \
     #   jsonschema
     #   owrestimator
     #   referencing
-beautifulsoup4==4.12.3 \
-    --hash=sha256:74e3d1928edc070d21748185c46e3fb33490f22f52a3addee9aee0f4f7781051 \
-    --hash=sha256:b80878c9f40111313e55da8ba20bdba06d8fa3969fc68304167741bbf9e082ed
-    # via owrestimator
 blinker==1.9.0 \
     --hash=sha256:b4ce2265a7abece45e7cc896e98dbebe6cead56bcf805a3d23136d145f5445bf \
     --hash=sha256:ba0efaa9080b619ff2f3459d1d500c57bddea4a6b424b60a91141db6fd2f08bc
     # via
-    #   flask
     #   owrestimator
     #   streamlit
 cachetools==5.5.0 \
@@ -107,7 +102,6 @@ click==8.1.7 \
     --hash=sha256:ae74fb96c20a0277a1d615f1e4d73c8414f5a98db8b799a7931d1582f3390c28 \
     --hash=sha256:ca9853ad459e787e2192211578cc907e7594e294c7ccc834310722b41b9ca6de
     # via
-    #   flask
     #   owrestimator
     #   streamlit
 colorama==0.4.6 ; sys_platform == 'win32' \
@@ -176,10 +170,6 @@ cycler==0.12.1 \
     # via
     #   matplotlib
     #   owrestimator
-flask==3.0.3 \
-    --hash=sha256:34e815dfaa43340d1d15a5c3a02b8476004037eb4840b34910c6e21679d288f3 \
-    --hash=sha256:ceb27b0af3823ea2737928a4d99d125a06175b8512c445cbd9a9ce200ef76842
-    # via owrestimator
 fonttools==4.54.1 \
     --hash=sha256:07e005dc454eee1cc60105d6a29593459a06321c21897f769a281ff2d08939f6 \
     --hash=sha256:0a911591200114969befa7f2cb74ac148bce5a91df5645443371aba6d222e263 \
@@ -234,18 +224,11 @@ idna==3.10 \
     # via
     #   owrestimator
     #   requests
-itsdangerous==2.2.0 \
-    --hash=sha256:c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef \
-    --hash=sha256:e0050c0b7da1eea53ffaf149c0cfbb5c6e2e2b69c4bef22c81fa6eb73e5f6173
-    # via
-    #   flask
-    #   owrestimator
 jinja2==3.1.4 \
     --hash=sha256:4a3aee7acbbe7303aede8e9648d13b8bf88a429282aa6122a993f0ac800cb369 \
     --hash=sha256:bc5dd2abb727a5319567b7a813e6a2e7318c39f4f487cfe6c89c6f9c7d25197d
     # via
     #   altair
-    #   flask
     #   owrestimator
     #   pydeck
 joblib==1.1.0 \
@@ -402,7 +385,6 @@ markupsafe==3.0.2 \
     # via
     #   jinja2
     #   owrestimator
-    #   werkzeug
 matplotlib==3.9.2 \
     --hash=sha256:18128cc08f0d3cfff10b76baa2f296fc28c4607368a8402de61bb3f2eb33c7d9 \
     --hash=sha256:1d94ff717eb2bd0b58fe66380bd8b14ac35f48a98e7c6765117fe67fb7684e64 \
@@ -692,7 +674,6 @@ requests==2.32.3 \
     --hash=sha256:70761cfe03c773ceb22aa2f671b4757976145175cdfca038c02654d061d6dcc6
     # via
     #   owrestimator
-    #   srcomapi
     #   streamlit
 rich==13.9.4 \
     --hash=sha256:439594978a49a09530cff7ebc4b5c7103ef57baf48d5ea3184f21d9a2befa098 \
@@ -834,16 +815,6 @@ smmap==5.0.1 \
     # via
     #   gitdb
     #   owrestimator
-soupsieve==2.6 \
-    --hash=sha256:e2e68417777af359ec65daac1057404a3c8a5455bb8abc36f1a9866ab1a51abb \
-    --hash=sha256:e72c4ff06e4fb6e4b5a9f0f55fe6e81514581fca1515028625d0f299c602ccc9
-    # via
-    #   beautifulsoup4
-    #   owrestimator
-srcomapi==0.3.3 \
-    --hash=sha256:2024f1337b8aebcd60e23b722ecfc35041572ea50bae7272d9d4b891d6cee9d9 \
-    --hash=sha256:d5abb9c87bc16a931078f4531e59e5b9831f1a1174dcac5e2f0340d7e46e4c39
-    # via owrestimator
 streamlit==1.40.0 \
     --hash=sha256:05d22bc111d682ef4deaf7ededeec2305051b99dd6d7d564788705e4ce6f8029 \
     --hash=sha256:6e4d3b90c4934951f97d790daf7953df5beb2916e447ac9f78e1b76a9ef83327
@@ -975,9 +946,3 @@ watchdog==5.0.3 \
     #   owrestimator
     #   pytest-watcher
     #   streamlit
-werkzeug==3.1.3 \
-    --hash=sha256:54b78bf3716d19a65be4fceccc0d1d7b89e608834989dfae50ea87564639213e \
-    --hash=sha256:60723ce945c19328679790e3282cc758aa4a6040e4bb330f53d30fa546d44746
-    # via
-    #   flask
-    #   owrestimator
