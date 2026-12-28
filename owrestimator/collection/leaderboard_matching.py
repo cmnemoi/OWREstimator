@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from owrestimator.collection.platforms import named_platforms, without_platforms
 
@@ -10,6 +10,10 @@ COOP = re.compile(r"\b(2|two)[ -]?players?\b|\b2p\b|\bco-?op\b")
 # No rule names these glitches, so the leaderboard they are played on is Any%,
 # even though its runners may ban them.
 GAME_BREAKING_GLITCH = re.compile(r"(?<!no )\b(game end|warp|save) glitch\b")
+NEW_GAME_PLUS = re.compile(r"\b(new ?game|ng) ?\+")
+PERCENT_PLUS = re.compile(r"% ?\+")
+# A perfect run is as fast on both.
+HARDWARE = re.compile(r"\b(console|emulator|emu)\b", re.IGNORECASE)
 REGION = re.compile(r"\b(ntsc|pal)\b", re.IGNORECASE)
 
 
@@ -54,11 +58,42 @@ def find_leaderboard(
         for leaderboard in candidates
         if _all_rules(leaderboard) == goal_rules
     ]
-    return _only_one(exact_candidates or candidates, goal)
+    return _only_one(
+        _merge_hardware(exact_candidates or candidates, leaderboards), goal
+    )
 
 
 def uses_game_breaking_glitch(goal: str) -> bool:
     return GAME_BREAKING_GLITCH.search(goal.lower()) is not None
+
+
+def _merge_hardware(
+    candidates: list[Leaderboard], leaderboards: list[Leaderboard]
+) -> list[Leaderboard]:
+    """Without the variable of the hardware, speedrun.com ranks all runs together."""
+    names = {
+        (board.category_id, HARDWARE.sub("", board.subcategory).strip())
+        for board in candidates
+    }
+    if len(candidates) < 2 or len(names) > 1:
+        return candidates
+    shared_variables = set.intersection(
+        *(set(board.variables.items()) for board in candidates)
+    )
+    ranked_together = [
+        board
+        for board in leaderboards
+        if board.category_id == candidates[0].category_id
+        and shared_variables <= board.variables.items()
+    ]
+    if len(ranked_together) > len(candidates):
+        return candidates
+    ((_, subcategory),) = names
+    return [
+        replace(
+            candidates[0], subcategory=subcategory, variables=dict(shared_variables)
+        )
+    ]
 
 
 def _only_one(candidates: list[Leaderboard], goal: str) -> Leaderboard:
@@ -87,5 +122,11 @@ def _rules(text: str) -> frozenset[str]:
     """Playing alone and beating the game any way are implied, thus not rules."""
     rules = REGION.sub("", without_platforms(text.lower()))
     rules = BEAT_THE_GAME.sub("", SOLO.sub("", rules))
-    rules = COOP.sub("coop", rules)
-    return frozenset(re.findall(r"[a-z0-9]+", rules)) - UNRESTRICTED_WORDS
+    rules = HARDWARE.sub("", COOP.sub("coop", rules))
+    rules = PERCENT_PLUS.sub(" plus", NEW_GAME_PLUS.sub("newgameplus", rules))
+    words = frozenset(re.findall(r"[a-z0-9]+", rules)) - UNRESTRICTED_WORDS
+    return frozenset(_singular(word) for word in words)
+
+
+def _singular(word: str) -> str:
+    return word if word.endswith("ss") else word.removesuffix("s")

@@ -12,7 +12,9 @@ The script writes each TAS as soon as it is processed, and keeps the responses f
 
 ## Finding the right leaderboard
 
-A TAS and a leaderboard describe their rules in free text. Comparing a "warpless" TAS with an Any% record would teach the model something false, so the script only accepts a leaderboard whose words match the goal of the TAS. If two leaderboards could match, it gives up.
+A TAS and a leaderboard describe their rules in free text. Comparing a "warpless" TAS with an Any% record would teach the model something false, so the script only accepts a leaderboard whose words match the goal of the TAS. If two leaderboards could match, it gives up. A TAS rarely says on which difficulty it was made, for example, so a game with one leaderboard per difficulty is often lost. Runs on console and on emulator are ranked together, since a perfect run is as fast on both.
+
+The name of the game needs the same care. The script accepts a different spelling when it is sure: `Pokémon Gold` for `Pokémon Gold/Silver`, or `Hagane` for `Hagane: The Final Conflict` if no other game of the same console could match. It does not drop the subtitle of a TAS, because that is often the name of a fan-made hack.
 
 This rejects 7 TASes out of 10. I prefer 1007 examples I can trust to a larger set of doubtful ones.
 

@@ -97,3 +97,61 @@ def test_tas_is_compared_with_runs_of_its_own_region() -> None:
 
     assert find_leaderboard("baseline", "NES", [ntsc, pal], is_pal=False) == ntsc
     assert find_leaderboard("baseline", "NES", [ntsc, pal], is_pal=True) == pal
+
+
+def test_any_percent_plus_is_another_category() -> None:
+    any_percent = Leaderboard("any", "Any%", "", {})
+    leaderboards = [any_percent, Leaderboard("plus", "Any%+", "", {})]
+
+    assert find_leaderboard("baseline", "GBA", leaderboards) == any_percent
+
+
+@pytest.mark.parametrize(
+    "goal, category",
+    [
+        ("14 talismans", "14 Talisman"),
+        ("all level", "All Levels"),
+        ("newgame+", "NG+"),
+        ("100%, new game+", "100% NG+"),
+    ],
+)
+def test_goal_can_be_spelled_differently(goal: str, category: str) -> None:
+    leaderboards = [
+        Leaderboard("any", "Any%", "", {}),
+        Leaderboard("other", category, "", {}),
+    ]
+
+    assert find_leaderboard(goal, "PSX", leaderboards).category == category
+
+
+def hardware_leaderboards(*labels: str) -> list[Leaderboard]:
+    return [
+        Leaderboard("any", "Any%", label, {"route": "x", "hardware": label})
+        for label in labels
+    ]
+
+
+def test_consoles_and_emulators_share_the_rules_of_the_tas() -> None:
+    leaderboards = hardware_leaderboards("Console", "Emulator")
+
+    assert find_leaderboard("baseline", "GBA", leaderboards) == Leaderboard(
+        "any", "Any%", "", {"route": "x"}
+    )
+
+
+def test_consoles_and_emulators_are_not_merged_with_other_rules() -> None:
+    """Without the variable, the runs with other rules would come too."""
+    leaderboards = hardware_leaderboards("Console", "Emulator", "Emulator Hard")
+
+    with pytest.raises(AmbiguousGoal):
+        find_leaderboard("baseline", "GBA", leaderboards)
+
+
+def test_boards_of_several_categories_are_not_merged() -> None:
+    leaderboards = [
+        Leaderboard("old", "Any%", "Console", {"hardware": "c"}),
+        Leaderboard("new", "Any%", "Emulator", {"hardware": "e"}),
+    ]
+
+    with pytest.raises(AmbiguousGoal):
+        find_leaderboard("baseline", "GBA", leaderboards)
