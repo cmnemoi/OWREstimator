@@ -4,6 +4,7 @@ ALIASES = {
     "nes": ["nes", "famicom", "nintendo entertainment system"],
     "snes": [
         "snes",
+        "sfc",
         "super nes",
         "super nintendo",
         "super famicom",
@@ -32,7 +33,10 @@ ALIASES = {
     "ps2": ["ps2", "playstation 2"],
     "pce": ["pce", "pc engine", "turbografx-16", "tg16"],
     "arcade": ["arcade"],
-    "dos": ["dos", "ms-dos"],
+    "dos": ["dos", "ms-dos", "pc"],
+    "fds": ["fds", "famicom disk system"],
+    "msx": ["msx"],
+    "c64": ["c64", "commodore 64"],
     "a2600": ["a2600", "atari 2600"],
 }
 PLATFORM_BY_ALIAS = {

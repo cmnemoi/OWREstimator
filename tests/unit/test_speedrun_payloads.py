@@ -1,6 +1,7 @@
 from owrestimator.collection.collect import WorldRecord
 from owrestimator.collection.leaderboard_matching import Leaderboard
 from owrestimator.collection.speedrun_com import (
+    SpeedrunCom,
     choose_game_name,
     leaderboards_from_payload,
     world_record_from_payload,
@@ -105,3 +106,40 @@ def test_leading_article_is_ignored() -> None:
     assert (
         choose_game_name("The Legend of the Mystical Ninja", "SNES", names) == names[0]
     )
+
+
+class SearchedNames:
+    def __init__(self, *known_names: str) -> None:
+        self._known_names = known_names
+        self.searches: list[str] = []
+
+    def get(self, path: str, name: str, embed: str) -> dict:
+        self.searches.append(name)
+        return {
+            "data": [
+                {
+                    "id": known_name,
+                    "names": {"international": known_name},
+                    "released": 1998,
+                    "categories": {"data": []},
+                }
+                for known_name in self._known_names
+                if name in known_name
+            ]
+        }
+
+
+def test_game_is_searched_again_with_a_simpler_name() -> None:
+    client = SearchedNames("Pok\u00e9mon Yellow")
+
+    game = SpeedrunCom(client).find_game("Pok\u00e9mon: Yellow Version", "GB")
+
+    assert game is not None and game.name == "Pok\u00e9mon Yellow"
+    assert client.searches == ["Pok\u00e9mon: Yellow Version", "Pok\u00e9mon Yellow"]
+
+
+def test_known_game_is_searched_once() -> None:
+    client = SearchedNames("Contra: Hard Corps")
+
+    assert SpeedrunCom(client).find_game("Contra: Hard Corps", "Genesis") is not None
+    assert len(client.searches) == 1

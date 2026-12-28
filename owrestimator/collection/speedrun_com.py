@@ -34,9 +34,12 @@ class SpeedrunCom:
         ]
 
     def find_game(self, name: str, system: str) -> Optional[Game]:
-        games = {game.name: game for game in self.search_games(name)}
-        chosen_name = choose_game_name(name, system, list(games))
-        return None if chosen_name is None else games[chosen_name]
+        for searched_name in dict.fromkeys([name, _simplified(name)]):
+            games = {game.name: game for game in self.search_games(searched_name)}
+            chosen_name = choose_game_name(searched_name, system, list(games))
+            if chosen_name is not None:
+                return games[chosen_name]
+        return None
 
     def get_world_record(
         self, game_id: str, category_id: str, variables: dict[str, str]
@@ -117,6 +120,12 @@ def _category_leaderboards(category: dict[str, Any]) -> list[Leaderboard]:
         )
         for choices in product(*choices_per_variable)
     ]
+
+
+def _simplified(name: str) -> str:
+    """`Pokémon: Yellow Version` is `Pokémon Yellow` on speedrun.com."""
+    name = re.sub(r"^Disney's\s+", "", name)
+    return re.sub(r"^(Pokémon): (.*) Version$", r"\1 \2", name)
 
 
 def _normalized(name: str) -> str:

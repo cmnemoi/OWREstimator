@@ -12,6 +12,11 @@ from owrestimator.collection.platforms import named_platforms, without_platforms
         ("Sega Mega Drive", "Genesis"),
         ("Beavis And Butt-Head (Gen)", "Genesis"),
         ("Game Boy Advance", "GBA"),
+        ("Metal Gear MSX", "MSX"),
+        ("Famicom Disk System", "FDS"),
+        ("PC", "DOS"),
+        ("SFC", "SNES"),
+        ("Commodore 64", "C64"),
     ],
 )
 def test_platform_is_recognized_whatever_its_name(text: str, system: str) -> None:
