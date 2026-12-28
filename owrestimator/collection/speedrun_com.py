@@ -10,9 +10,9 @@ from owrestimator.collection.platforms import named_platforms, without_platforms
 FULL_GAME_SCOPES = frozenset({"global", "full-game"})
 
 BASE_URL = "https://www.speedrun.com/api/v1"
-# The documentation allows 100 requests per minute, but about 40 per minute
-# were enough to be told to wait 10 minutes in December 2026.
-SECONDS_BETWEEN_REQUESTS = 5
+# The documentation allows 100 requests per minute, but 12 per minute were enough
+# to be told to wait 10 minutes in December 2026. 6 per minute were accepted.
+SECONDS_BETWEEN_REQUESTS = 10
 
 
 class SpeedrunCom:
@@ -130,7 +130,9 @@ def _simplified(name: str) -> str:
 
 def _normalized(name: str) -> str:
     letters = _without_article(name).lower()
-    return "".join(character for character in letters if character.isalnum())
+    return "".join(
+        character for character in letters if character.isalnum() or character == "+"
+    )
 
 
 def _without_article(name: str) -> str:

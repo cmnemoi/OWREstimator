@@ -143,3 +143,7 @@ def test_known_game_is_searched_once() -> None:
 
     assert SpeedrunCom(client).find_game("Contra: Hard Corps", "Genesis") is not None
     assert len(client.searches) == 1
+
+
+def test_sequel_named_with_a_plus_is_another_game() -> None:
+    assert choose_game_name("Golf", "NES", ["Golf+"]) is None
