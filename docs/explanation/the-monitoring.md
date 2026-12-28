@@ -8,7 +8,7 @@ World records fall more often: about 150 of those we follow in 2026. Each one is
 
 The reverse proves nothing. A prediction that holds may be right, or far too optimistic. Only a new TAS measures the error, which is why the pipeline tracks both.
 
-`mise run backtest` gives an idea of what to expect. It pretends to be at the start of a past year, predicts limits with the runs of that time, and counts those beaten since. Of the 443 limits predicted at the start of 2020, players have beaten 47.
+`mise run backtest` gives an idea of what to expect. It pretends to be at the start of a past year, predicts limits with the runs of that time, and counts those beaten since. Of the 453 limits predicted at the start of 2020, players have beaten 49.
 
 The backtest is approximate. A leaderboard only keeps the best run of each player, so a record later improved by its own holder has disappeared.
 

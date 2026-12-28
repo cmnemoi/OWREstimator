@@ -21,15 +21,15 @@ Out of 4729 TASes on 2026-12-28:
 
 | Value | TASes | |
 |---|---|---|
-| `null` (accepted) | 1315 | |
-| `unknown_game` | 1523 | No game with this name on speedrun.com |
-| `unknown_goal` | 1426 | No leaderboard with the rules of the TAS |
-| `ambiguous_goal` | 378 | Several leaderboards could match |
-| `other_platform` | new | The game found was not released on the platform of the TAS |
-| `other_timing` | 55 | Leaderboard ranked without loads or by an in-game timer |
-| `no_run` | 32 | Empty leaderboard |
+| `null` (accepted) | 1341 | |
+| `unknown_game` | 1431 | No game with this name on speedrun.com |
+| `unknown_goal` | 1368 | No leaderboard with the rules of the TAS |
+| `ambiguous_goal` | 343 | Several leaderboards could match |
+| `other_platform` | 148 | The game found was not released on the platform of the TAS |
+| `other_timing` | 62 | Leaderboard ranked without loads or by an in-game timer |
+| `no_run` | 36 | Empty leaderboard |
 
-The training set keeps 1007 of the accepted TASes. It leaves out those slower than the world record, those ending the game with a glitch, and all but the fastest TAS of each leaderboard.
+The training set keeps 1023 of the accepted TASes. It leaves out those slower than the world record, those ending the game with a glitch, and all but the fastest TAS of each leaderboard.
 
 The CSV files in `data/` belong to the 2021 version. Nothing reads them except the notebooks.
 

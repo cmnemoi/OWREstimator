@@ -26,8 +26,8 @@ mise run retrain
 After a few seconds, you see two lines like these:
 
 ```
-Model: Metrics(size=1007, mean_absolute_error=291.5..., median_relative_error=0.084...)
-Baseline: Metrics(size=1007, mean_absolute_error=351.2..., median_relative_error=0.098...)
+Model: Metrics(size=1023, mean_absolute_error=290.4..., median_relative_error=0.081...)
+Baseline: Metrics(size=1023, mean_absolute_error=353.8..., median_relative_error=0.094...)
 ```
 
 The baseline applies the same improvement to every record. Your model makes smaller errors, so the command saved it in `models/`. The app will use it next time you start it.
@@ -61,9 +61,9 @@ In a minute or two, you get one line per model. Here are three of them:
 
 ```
                  mean_absolute_error  median_relative_error  slower_than_record  wins_on_mean_absolute_error  wins_on_median_relative_error
-deployed                    288.5389                 0.0851              0.0000                        0.000                          0.000
-median_baseline             351.4780                 0.0994              0.0000                        0.000                          0.000
-shallow_trees               304.1839                 0.0863              0.0000                        0.000                          0.125
+deployed                    288.2882                 0.0816              0.0000                        0.000                          0.000
+median_baseline             354.0289                 0.0947              0.0000                        0.000                          0.000
+shallow_trees               303.5708                 0.0828              0.0000                        0.000                          0.125
 ```
 
 The command tested each model on 8 different splits of the games. Your model lost all 8 on the mean error, and won one of them on the median error. A tree with one question cannot combine two facts, such as a long game with few runs.

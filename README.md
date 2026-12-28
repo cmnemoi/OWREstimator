@@ -9,19 +9,19 @@ How fast can a speedrun get? Pick a game and a category from [speedrun.com](http
 
 <img src="docs/images/predictor.png" alt="Super Mario Odyssey Any%: a world record of 55:13 and a best possible time of 52:08" width="560">
 
-The model learned from 1007 tool-assisted speedruns (TASes) published on [TASVideos](https://tasvideos.org). Their authors build them frame by frame, so they come close to a perfect run.
+The model learned from 1023 tool-assisted speedruns (TASes) published on [TASVideos](https://tasvideos.org). Their authors build them frame by frame, so they come close to a perfect run.
 
 ## Can you trust it?
 
-I tested the method on 454 TASes published after May 2021, with a model trained only on older ones:
+I tested the method on 453 TASes published after May 2021, with a model trained only on older ones:
 
 | | Mean error | Median error |
 |---|---|---|
-| My first model (2021) | 392 s | 12.8% |
-| Applying the median improvement to every record | 385 s | 9.8% |
-| **Current method** | **298 s** | 9.8% |
+| My first model (2021) | 392 s | 12.1% |
+| Applying the median improvement to every record | 395 s | 9.3% |
+| **Current method** | **304 s** | **9.1%** |
 
-Expect about 5% of error on a leaderboard with 20 runs or more, and 16% on one with 3 runs or fewer. The app also gives a range, which contains the real limit 8 times out of 10.
+Expect about 5% of error on a leaderboard with 20 runs or more, and 14% on one with 3 runs or fewer. The app also gives a range, which contains the real limit 8 times out of 10.
 
 Games timed without loads or with an in-game timer get a rougher estimate: the model has only seen real-time leaderboards.
 

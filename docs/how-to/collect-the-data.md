@@ -16,7 +16,7 @@ mise run collect --limit 10 --contact https://github.com/you/your-fork
 The last line counts what happened to all the TASes in the file:
 
 ```
-Outcomes: {'unknown_goal': 1426, 'accepted': 1315, ...}
+Outcomes: {'unknown_goal': 1368, 'accepted': 1341, ...}
 ```
 
 [Data and model files](../reference/files.md#rejections) explains each outcome.
