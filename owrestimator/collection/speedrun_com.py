@@ -20,6 +20,7 @@ BASE_URL = "https://www.speedrun.com/api/v1"
 # The documentation allows 100 requests per minute, but 12 per minute were enough
 # to be told to wait 10 minutes in December 2026. 6 per minute were accepted.
 SECONDS_BETWEEN_REQUESTS = 10
+PC = "PC"
 PAGE_SIZE = 20
 MAX_PAGES = 5
 PLATFORMS_PAGE_SIZE = 200
@@ -81,6 +82,8 @@ class SpeedrunCom:
         self, name: str, system: str, games: list[Game]
     ) -> Game | None:
         """`Hagane` is `Hagane: The Final Conflict`, if no other game could be."""
+        if named_platforms(system) == named_platforms(PC):
+            return None  # So many games run on PC that it proves nothing.
         candidates = [
             game
             for game in games

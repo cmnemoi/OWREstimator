@@ -65,6 +65,7 @@ def test_game_is_released_on_the_platform_of_the_tas(
     [
         ("DS", ["GameCube", "PlayStation 2", "Xbox"]),
         ("Flash", ["PlayStation 3"]),
+        ("Flash", ["PC"]),
         ("PSX", ["PlayStation 3"]),
     ],
 )

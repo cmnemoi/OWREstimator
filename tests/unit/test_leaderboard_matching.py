@@ -143,8 +143,9 @@ def test_consoles_and_emulators_are_not_merged_with_other_rules() -> None:
     """Without the variable, the runs with other rules would come too."""
     leaderboards = hardware_leaderboards("Console", "Emulator", "Emulator Hard")
 
-    with pytest.raises(AmbiguousGoal):
-        find_leaderboard("baseline", "GBA", leaderboards)
+    found = find_leaderboard("baseline", "GBA", leaderboards)
+
+    assert found == leaderboards[0]
 
 
 def test_boards_of_several_categories_are_not_merged() -> None:
@@ -180,3 +181,28 @@ def test_category_for_home_consoles_is_not_the_one_of_a_handheld_tas() -> None:
 
     with pytest.raises(AmbiguousGoal):
         find_leaderboard("baseline", "GBA", leaderboards)
+
+
+def test_console_named_after_the_platform_is_merged_with_its_emulator() -> None:
+    leaderboards = hardware_leaderboards("N64", "Emulator")
+
+    assert find_leaderboard("baseline", "N64", leaderboards) == Leaderboard(
+        "any", "Any%", "", {"route": "x"}
+    )
+
+
+@pytest.mark.parametrize(
+    "labels, expected_label",
+    [
+        (("N64", "Switch", "Emulator"), "N64"),
+        (("NTSC", "PAL", "Emulator"), "NTSC"),
+    ],
+)
+def test_original_console_is_kept_when_hardware_cannot_be_merged(
+    labels: tuple[str, ...], expected_label: str
+) -> None:
+    leaderboards = hardware_leaderboards(*labels)
+
+    found = find_leaderboard("baseline", "N64", leaderboards)
+
+    assert found.subcategory == expected_label

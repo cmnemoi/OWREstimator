@@ -112,7 +112,11 @@ def test_leading_article_is_ignored() -> None:
     )
 
 
-PLATFORMS = {"nes": "Nintendo Entertainment System", "snes": "Super Nintendo"}
+PLATFORMS = {
+    "nes": "Nintendo Entertainment System",
+    "snes": "Super Nintendo",
+    "pc": "PC",
+}
 
 
 class SearchedNames:
@@ -238,6 +242,14 @@ def test_subtitled_game_of_another_platform_is_refused() -> None:
     client = SearchedNames("Hagane: The Final Conflict", platforms=("snes",))
 
     assert found_name(client, "Hagane", "NES") is None
+
+
+def test_being_released_on_pc_does_not_prove_that_a_subtitled_game_is_the_same() -> (
+    None
+):
+    client = SearchedNames("Tyler: Model 005", platforms=("pc",))
+
+    assert found_name(client, "Tyler", "PC") is None
 
 
 def test_name_that_several_subtitled_games_share_is_refused() -> None:

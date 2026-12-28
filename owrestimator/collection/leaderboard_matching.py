@@ -17,6 +17,7 @@ HARDWARE = re.compile(
     r"\b(console|emulator|emu|hardware|official releases|(original|flash) cartridge)\b",
     re.IGNORECASE,
 )
+EMULATOR = re.compile(r"\b(emulator|emu)\b", re.IGNORECASE)
 REGION = re.compile(r"\b(ntsc|pal)\b", re.IGNORECASE)
 
 
@@ -75,7 +76,7 @@ def _merge_hardware(
 ) -> list[Leaderboard]:
     """Without the variable of the hardware, speedrun.com ranks all runs together."""
     names = {
-        (board.category_id, HARDWARE.sub("", board.subcategory).strip())
+        (board.category_id, _without_hardware(board.subcategory))
         for board in candidates
     }
     if len(candidates) < 2 or len(names) > 1:
@@ -90,13 +91,22 @@ def _merge_hardware(
         and shared_variables <= board.variables.items()
     ]
     if len(ranked_together) > len(candidates):
-        return candidates
+        return _prefer_original_console(candidates)
     ((_, subcategory),) = names
     return [
         replace(
             candidates[0], subcategory=subcategory, variables=dict(shared_variables)
         )
     ]
+
+
+def _prefer_original_console(candidates: list[Leaderboard]) -> list[Leaderboard]:
+    on_console = [board for board in candidates if not EMULATOR.search(board.name)]
+    return on_console if len(on_console) == 1 else candidates
+
+
+def _without_hardware(subcategory: str) -> str:
+    return without_platforms(REGION.sub("", HARDWARE.sub("", subcategory))).strip()
 
 
 def _only_one(candidates: list[Leaderboard], goal: str) -> Leaderboard:

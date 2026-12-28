@@ -43,7 +43,7 @@ ALIASES = {
 }
 # These names are common words, which must stay in the names of games.
 OTHER_PLATFORMS = {
-    "flash": ["flash", "web", "pc"],
+    "flash": ["flash", "web"],
     "3ds": ["nintendo 3ds", "new nintendo 3ds"],
     "pico8": ["pico-8"],
     "zxs": ["zx spectrum"],
