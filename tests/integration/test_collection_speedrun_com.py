@@ -13,9 +13,7 @@ from owrestimator.collection.speedrun_com import (
 @pytest.fixture
 def speedrun_com(tmp_path: Path) -> SpeedrunCom:
     return SpeedrunCom(
-        PoliteClient(
-            BASE_URL, SECONDS_BETWEEN_REQUESTS, "OWREstimator-tests", tmp_path
-        )
+        PoliteClient(BASE_URL, SECONDS_BETWEEN_REQUESTS, "OWREstimator-tests", tmp_path)
     )
 
 
