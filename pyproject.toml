@@ -38,3 +38,6 @@ packages = ["owrestimator"]
 [tool.ruff.lint.per-file-ignores]
 # The notebooks are the archive of the 2021 analysis.
 "notebooks/*" = ["BLE001", "S110"]
+# The modules of the previous version are forgotten before the imports.
+"owrestimator/app/main.py" = ["E402"]
+"owrestimator/app/pages/*" = ["E402"]

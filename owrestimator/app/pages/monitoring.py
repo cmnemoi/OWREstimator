@@ -8,6 +8,10 @@ import pandas as pd
 import streamlit as st
 from joblib import load
 
+from owrestimator.app.hot_update import forget_outdated_modules
+
+forget_outdated_modules()
+
 from owrestimator.collection.collection_log import CollectionLog
 from owrestimator.monitoring.drift import MIN_EXAMPLES, Drift, Status
 from owrestimator.monitoring.monitor import (
@@ -90,7 +94,7 @@ def show_monitoring() -> None:
     _show_error_on_new_tases(report, expected_error=model["median_relative_error"])
 
     st.subheader("Do the data still look like the training set?")
-    st.dataframe(_drift_table(report.drifts), hide_index=True, use_container_width=True)
+    st.dataframe(_drift_table(report.drifts), hide_index=True, width="stretch")
     st.caption(
         "Kolmogorov-Smirnov tests between the training set and the leaderboards of "
         f"today. The model error needs {MIN_EXAMPLES} new TASes. "
@@ -172,7 +176,7 @@ def _show_history() -> None:
             ],
         )
     )
-    st.altair_chart(chart, use_container_width=True)
+    st.altair_chart(chart, width="stretch")
     st.caption("It starts again from zero each time the model is retrained.")
 
 
@@ -219,7 +223,7 @@ def _show_distributions(training_set: pd.DataFrame, dataset: pd.DataFrame) -> No
             tooltip=["Sample:N", "Range:O", alt.Tooltip("Share:Q", format=".1%")],
         )
     )
-    st.altair_chart(chart, use_container_width=True)
+    st.altair_chart(chart, width="stretch")
 
 
 def _share_per_bin(samples: dict[str, pd.Series], is_logarithmic: bool) -> pd.DataFrame:
@@ -255,7 +259,7 @@ def _show_bars(
         )
         .properties(height=40 * len(data) + 40)
     )
-    st.altair_chart(bars, use_container_width=True)
+    st.altair_chart(bars, width="stretch")
 
 
 st.title("Model monitoring")

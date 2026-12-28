@@ -3,6 +3,10 @@ from pathlib import Path
 
 import streamlit as st
 
+from owrestimator.app.hot_update import forget_outdated_modules
+
+forget_outdated_modules()
+
 from owrestimator.app.back import predict_tas_time
 from owrestimator.collection.polite_client import (
     CollectionRefused,
