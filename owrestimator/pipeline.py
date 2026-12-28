@@ -51,7 +51,7 @@ def run_pipeline(collected_path: Path, models_directory: Path, today: str) -> st
 
     retraining = Retraining.NOT_NEEDED
     if is_first_model or report.nb_of_changes >= MIN_CHANGES_TO_RETRAIN:
-        retraining = _retrain(collected_path, models_directory)
+        retraining = _retrain(collected_path, models_directory, today)
 
     new_model_performance = (
         _performance_on(new_ids, models_directory)
@@ -80,9 +80,9 @@ def _new_publication_ids(
     ]
 
 
-def _retrain(collected_path: Path, models_directory: Path) -> Retraining:
+def _retrain(collected_path: Path, models_directory: Path, today: str) -> Retraining:
     try:
-        retrain(collected_path, models_directory)
+        retrain(collected_path, models_directory, today)
     except BaselineNotBeaten:
         return Retraining.REJECTED
     return Retraining.ACCEPTED

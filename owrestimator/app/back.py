@@ -8,6 +8,8 @@ from owrestimator.collection.leaderboard_matching import Leaderboard
 @dataclass(frozen=True)
 class TASPrediction:
     predicted_time: str
+    fastest_time: str
+    slowest_time: str
     WR_link: str
     WR_time: str
 
@@ -24,9 +26,11 @@ def predict_tas_time(
     if world_record is None:
         return None
 
-    predicted_time = predict_tas_time_from_wr(world_record)
+    best_time = predict_tas_time_from_wr(world_record)
     return TASPrediction(
-        predicted_time=format_time(predicted_time),
+        predicted_time=format_time(best_time.time),
+        fastest_time=format_time(best_time.fastest),
+        slowest_time=format_time(best_time.slowest),
         WR_link=world_record.weblink,
         WR_time=format_time(world_record.time),
     )

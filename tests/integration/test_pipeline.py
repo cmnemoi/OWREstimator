@@ -38,6 +38,8 @@ class World:
                     released_year=1990,
                     wr_time=wr_time,
                     nb_of_runs=nb_of_runs,
+                    published_on="2026-11-30",
+                    collected_on="2026-12-28",
                 )
             )
 

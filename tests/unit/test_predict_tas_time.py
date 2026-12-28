@@ -1,6 +1,7 @@
 import pytest
 
 from owrestimator.app.back import TASPrediction, format_time, predict_tas_time
+from owrestimator.app.ml import BestTime
 from owrestimator.collection.collect import Game, WorldRecord
 from owrestimator.collection.leaderboard_matching import Leaderboard
 
@@ -19,13 +20,17 @@ def predict(leaderboard: Leaderboard) -> TASPrediction | None:
         get_world_record=lambda game_id, category_id, variables: RECORDS.get(
             variables["seed"]
         ),
-        predict_tas_time_from_wr=lambda world_record: world_record.time - 7.303,
+        predict_tas_time_from_wr=lambda world_record: BestTime(
+            world_record.time - 7.303, fastest=80.0, slowest=95.0
+        ),
     )
 
 
 def test_prediction_is_based_on_the_record_of_the_chosen_subcategory() -> None:
     assert predict(SEEDED) == TASPrediction(
         predicted_time="1:30.000",
+        fastest_time="1:20.000",
+        slowest_time="1:35.000",
         WR_link="https://seeded",
         WR_time="1:37.303",
     )

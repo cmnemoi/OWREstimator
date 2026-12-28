@@ -57,6 +57,11 @@ def show_monitoring() -> None:
     leaderboards = build_leaderboards(collected)
     report = monitor(load(MODELS / MODEL_FILE), training_set, leaderboards)
 
+    trained, updated, published = st.columns(3)
+    trained.metric("Model trained on", training_report["trained_on"])
+    updated.metric("Data updated on", _latest(leaderboards["collected_on"]))
+    published.metric("Latest TAS published on", _latest(leaderboards["published_on"]))
+
     model, baseline = training_report["model"], training_report["baseline"]
     error, size, alerts = st.columns(3)
     error.metric(
@@ -137,6 +142,10 @@ def _drift_table(drifts: list[Drift]) -> pd.DataFrame:
         }
         for drift in drifts
     ).round({"Distance": 2})
+
+
+def _latest(dates: pd.Series) -> str:
+    return max(dates.dropna(), default="Unknown")
 
 
 def _show_history() -> None:

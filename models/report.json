@@ -1,7 +1,9 @@
 {
+  "trained_on": "2026-12-28",
   "dataset": {
     "sha256": "f9c995a36458e8a0e6aaf27f6edd87f13b8ede88157b7d44bed87d329ff6c31e",
-    "size": 1046
+    "size": 1046,
+    "collected_on": "2026-12-28"
   },
   "model": {
     "size": 1046,
@@ -13,6 +15,7 @@
     "mean_absolute_error": 352.4616237326389,
     "median_relative_error": 0.1010979223374744
   },
+  "interval_coverage": 0.8030592734225621,
   "model_by_popularity": {
     "1-3 runs": {
       "size": 344,

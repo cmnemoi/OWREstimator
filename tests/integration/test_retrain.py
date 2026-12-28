@@ -28,6 +28,7 @@ def collected_file(path: Path, popularity_matters: bool) -> Path:
                 released_year=1990,
                 wr_time=wr_time,
                 nb_of_runs=nb_of_runs,
+                collected_on=f"2026-12-{1 + id % 28:02}",
             )
         )
     return path
@@ -36,10 +37,13 @@ def collected_file(path: Path, popularity_matters: bool) -> Path:
 def test_model_beating_the_baseline_is_saved_with_its_report(tmp_path: Path) -> None:
     collected = collected_file(tmp_path / "tas.jsonl", popularity_matters=True)
 
-    retrain(collected, tmp_path / "models")
+    retrain(collected, tmp_path / "models", today="2027-01-01")
 
     report = json.loads((tmp_path / "models/report.json").read_text())
+    assert report["trained_on"] == "2027-01-01"
     assert report["dataset"]["size"] == 150
+    assert report["dataset"]["collected_on"] == "2026-12-28"
+    assert 0.6 < report["interval_coverage"] < 1
     assert len(report["dataset"]["sha256"]) == 64
     assert (
         report["model"]["mean_absolute_error"]
@@ -52,6 +56,6 @@ def test_model_not_beating_the_baseline_is_not_saved(tmp_path: Path) -> None:
     collected = collected_file(tmp_path / "tas.jsonl", popularity_matters=False)
 
     with pytest.raises(BaselineNotBeaten):
-        retrain(collected, tmp_path / "models")
+        retrain(collected, tmp_path / "models", today="2027-01-01")
 
     assert not (tmp_path / "models/model.joblib").exists()

@@ -78,3 +78,14 @@ def test_error_on_enough_tases_is_shown(world: World) -> None:
     labels = [metric.label for metric in open_page().metric]
 
     assert "Error on new TASes" in labels
+
+
+def test_page_dates_the_model_and_its_data(world: World) -> None:
+    world.publish(150)
+    world.run_pipeline("2027-01-01")
+
+    metrics = {metric.label: metric.value for metric in open_page().metric}
+
+    assert metrics["Model trained on"] == "2027-01-01"
+    assert metrics["Data updated on"] == "2026-12-28"
+    assert metrics["Latest TAS published on"] == "2026-11-30"

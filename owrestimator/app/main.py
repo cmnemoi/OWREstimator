@@ -10,6 +10,7 @@ from owrestimator.collection.polite_client import (
     ServiceUnavailable,
 )
 from owrestimator.collection.speedrun_com import BASE_URL, SpeedrunCom
+from owrestimator.training.interval import CONFIDENCE
 
 ONE_HOUR_IN_SECONDS = 3600
 
@@ -55,6 +56,10 @@ def show_predictor() -> None:
     record_column.metric("World record", prediction.WR_time)
     record_column.markdown(f"[Watch the run]({prediction.WR_link})")
     prediction_column.metric("Best possible time", prediction.predicted_time)
+    prediction_column.markdown(
+        f"{CONFIDENCE:.0%} chance that it lies between "
+        f"**{prediction.fastest_time}** and **{prediction.slowest_time}**"
+    )
 
 
 st.title("TAS Predictor")

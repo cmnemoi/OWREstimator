@@ -16,9 +16,11 @@ On 477 TASes published since May 2021, which none of these models had seen:
 | Median improvement (baseline) | 381 s | **9.9%** | never |
 | Current method, trained on TASes older than May 2021 | **297 s** | 10.1% | never |
 
-The deployed model learns from 1046 TASes. Cross-validated on games it never saw, it has a mean absolute error of 281 s (baseline: 353 s) and a median relative error of 8.7% (baseline: 10.1%).
+The deployed model learns from 1046 TASes. Cross-validated on games it never saw, it has a mean absolute error of 289 s (baseline: 352 s) and a median relative error of 8.5% (baseline: 10.1%).
 
-What it does not do well: leaderboards of 1 to 3 runs, with a median relative error of 16%, against 5% above 20 runs.
+Each prediction comes with an interval that should hold the real limit 8 times out of 10: it held 80% of the TASes in cross-validation. It is wide on obscure leaderboards, where the error is about three times larger than on leaderboards of more than 20 runs.
+
+Random forests, extremely randomized trees, histogram gradient boosting, linear quantile regression and more features on the leaderboard were compared on repeated cross-validation and on later TASes. None was better on both errors, so the simplest model stays: the limit is the information in a leaderboard, not the algorithm.
 
 # How it works
  * **Label**: the time of the current TAS, compared with the record of its own subcategory. TASes slower than the record are left out, since they are not a limit, and so are those ending the game with a glitch that runners may ban.
@@ -57,7 +59,7 @@ Drifts are Kolmogorov-Smirnov tests, which raise an alert when `p < 0.01` and th
 
 The Monitoring page of the app shows these signals, the error by leaderboard size and the outcome of the collection.
 
-The `Retraining` workflow collects the new TASes and refreshes the world records every month, runs the pipeline and opens a pull request that compares the deployed model with the new one. Merging it deploys the new model. The monthly run is off until the repository variable `COLLECTION_ENABLED` is `true`, and it needs the setting "Allow GitHub Actions to create and approve pull requests".
+The `Retraining` workflow collects the new TASes and refreshes the world records every month, runs the pipeline and opens a pull request that compares the deployed model with the new one. Merging it deploys the new model. Set the repository variable `COLLECTION_ENABLED` to `false` to pause the monthly run. It needs the setting "Allow GitHub Actions to create and approve pull requests".
 
 # Code quality
 - The code is formatted with [Ruff](https://github.com/charliermarsh/ruff).
