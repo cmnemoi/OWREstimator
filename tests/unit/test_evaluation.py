@@ -7,6 +7,7 @@ from owrestimator.training.evaluation import (
     cross_validated_predictions,
     measure,
     measure_by_popularity,
+    popularity_of,
 )
 
 
@@ -90,3 +91,14 @@ def test_seeds_split_the_games_differently() -> None:
 
     assert first == same
     assert first != other
+
+
+def test_popularity_of_a_leaderboard() -> None:
+    assert [popularity_of(n) for n in (1, 3, 4, 19, 20, 5000)] == [
+        "1-3 runs",
+        "1-3 runs",
+        "4-7 runs",
+        "8-19 runs",
+        "20+ runs",
+        "20+ runs",
+    ]

@@ -7,13 +7,14 @@ from owrestimator.app.hot_update import forget_outdated_modules
 
 forget_outdated_modules()
 
-from owrestimator.app.back import predict_tas_time
+from owrestimator.app.back import Reliability, TASPrediction, predict_tas_time
 from owrestimator.collection.polite_client import (
     CollectionRefused,
     PoliteClient,
     ServiceUnavailable,
 )
 from owrestimator.collection.speedrun_com import BASE_URL, SpeedrunCom
+from owrestimator.training.evaluation import popularity_of
 from owrestimator.training.interval import CONFIDENCE
 
 ONE_HOUR_IN_SECONDS = 3600
@@ -67,6 +68,25 @@ def show_predictor() -> None:
     prediction_column.markdown(
         f"{CONFIDENCE:.0%} chance that it lies between "
         f"**{prediction.fastest_time}** and **{prediction.slowest_time}**"
+    )
+    show_reliability(prediction)
+
+
+def show_reliability(prediction: TASPrediction) -> None:
+    if prediction.reliability == Reliability.UNKNOWN:
+        st.warning(
+            "**Rough estimate.** This game is not ranked in real time, and the model "
+            "only learned from games that are."
+        )
+        return
+    show, verdict = {
+        Reliability.GOOD: (st.success, "Good estimate"),
+        Reliability.FAIR: (st.info, "Fair estimate"),
+        Reliability.LOW: (st.warning, "Rough estimate"),
+    }[prediction.reliability]
+    show(
+        f"**{verdict}.** On leaderboards with {popularity_of(prediction.nb_of_runs)}, "
+        f"half of the predictions are within {prediction.typical_error:.0%} of the TAS."
     )
 
 

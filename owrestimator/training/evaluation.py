@@ -1,3 +1,4 @@
+from bisect import bisect_left
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -7,7 +8,7 @@ import pandas as pd
 from sklearn.model_selection import GroupKFold
 
 NB_OF_FOLDS = 5
-POPULARITY_BOUNDS = [0, 3, 7, 19, np.inf]
+POPULARITY_BOUNDS = [3, 7, 19]
 POPULARITY_LABELS = ["1-3 runs", "4-7 runs", "8-19 runs", "20+ runs"]
 
 
@@ -44,14 +45,16 @@ def measure(tas_times: pd.Series, predictions: pd.Series) -> Metrics:
 def measure_by_popularity(
     dataset: pd.DataFrame, predictions: pd.Series
 ) -> dict[str, Metrics]:
-    popularity = pd.cut(
-        dataset["nb_of_runs"], POPULARITY_BOUNDS, labels=POPULARITY_LABELS
-    )
+    popularity = dataset["nb_of_runs"].map(popularity_of)
     return {
         label: measure(dataset.loc[rows, "tas_time"], predictions[rows])
         for label in POPULARITY_LABELS
         if (rows := popularity == label).any()
     }
+
+
+def popularity_of(nb_of_runs: int) -> str:
+    return POPULARITY_LABELS[bisect_left(POPULARITY_BOUNDS, nb_of_runs)]
 
 
 def beats(model: Metrics, baseline: Metrics) -> bool:

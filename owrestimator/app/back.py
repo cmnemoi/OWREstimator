@@ -1,8 +1,19 @@
 from dataclasses import dataclass
+from enum import Enum
 
 from owrestimator.app.ml import PredictFunction, predict_tas_time_from_wr
-from owrestimator.collection.collect import Game, GetWorldRecord
+from owrestimator.collection.collect import REAL_TIME, Game, GetWorldRecord
 from owrestimator.collection.leaderboard_matching import Leaderboard
+
+MAX_ERROR_OF_A_GOOD_ESTIMATE = 0.06
+MAX_ERROR_OF_A_FAIR_ESTIMATE = 0.1
+
+
+class Reliability(Enum):
+    GOOD = "good"
+    FAIR = "fair"
+    LOW = "low"
+    UNKNOWN = "unknown"
 
 
 @dataclass(frozen=True)
@@ -12,6 +23,9 @@ class TASPrediction:
     slowest_time: str
     WR_link: str
     WR_time: str
+    reliability: Reliability
+    typical_error: float
+    nb_of_runs: int
 
 
 def predict_tas_time(
@@ -33,7 +47,20 @@ def predict_tas_time(
         slowest_time=format_time(best_time.slowest),
         WR_link=world_record.weblink,
         WR_time=format_time(world_record.time),
+        reliability=rate_reliability(best_time.typical_error, game.timing),
+        typical_error=best_time.typical_error,
+        nb_of_runs=world_record.nb_of_runs,
     )
+
+
+def rate_reliability(typical_error: float, timing: str) -> Reliability:
+    if timing != REAL_TIME:
+        return Reliability.UNKNOWN  # The model only learned from real times.
+    if typical_error <= MAX_ERROR_OF_A_GOOD_ESTIMATE:
+        return Reliability.GOOD
+    if typical_error <= MAX_ERROR_OF_A_FAIR_ESTIMATE:
+        return Reliability.FAIR
+    return Reliability.LOW
 
 
 def format_time(seconds: float) -> str:

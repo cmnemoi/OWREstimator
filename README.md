@@ -21,7 +21,7 @@ I tested the method on 453 TASes published after May 2021, with a model trained 
 | Applying the median improvement to every record | 395 s | 9.3% |
 | **Current method** | **304 s** | **9.1%** |
 
-Expect about 5% of error on a leaderboard with 20 runs or more, and 14% on one with 3 runs or fewer. The app also gives a range, which contains the real limit 8 times out of 10.
+Expect about 4% of error on a leaderboard with 20 runs or more, and 14% on one with 3 runs or fewer. The app says which case you are in, and gives a range that contains the real limit 8 times out of 10. The range is wider for small leaderboards.
 
 Games timed without loads or with an in-game timer get a rougher estimate: the model has only seen real-time leaderboards.
 
